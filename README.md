@@ -61,6 +61,6 @@ Demo data is set in Los Angeles. All venues, promoters and DJs in it are made up
 
 ## Tools for Claude in this repo
 
-`.claude/skills/` holds design and testing skills that Claude Code loads automatically here: `frontend-design` and `webapp-testing` (Anthropic), `impeccable` (pbakaus/impeccable), `ui-ux-pro-max` (nextlevelbuilder/ui-ux-pro-max-skill), and `security-checklist` (ECC's security-review, renamed to avoid clashing with Claude Code's built-in command), `prisma-patterns` and `postgres-patterns` (affaan-m/ECC). Each keeps its own license file. `CLAUDE.md` holds the project's rules.
+`.claude/skills/` holds eight skills that Claude Code loads automatically here, set up to work as a team (roles, order and tie-breaks are in `CLAUDE.md`): `frontend-design` and `webapp-testing` (Anthropic), `impeccable` (pbakaus/impeccable), `ui-ux-pro-max` (nextlevelbuilder/ui-ux-pro-max-skill), `design-taste-frontend` (Leonxlnx/taste-skill, with its own stand-in photos and credits), and `security-checklist` (ECC's security-review, renamed to avoid clashing with Claude Code's built-in command), `prisma-patterns` and `postgres-patterns` (affaan-m/ECC). Each keeps its own license file. `CLAUDE.md` holds the project's rules.
 
 This repository is public. Never commit secrets: `.env` is git-ignored.
