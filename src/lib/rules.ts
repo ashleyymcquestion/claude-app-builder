@@ -1,23 +1,44 @@
 // Pure business rules, kept free of database access so they are easy to test.
 import type { Gender } from "@prisma/client";
 
-/** How long after an event ends people can send sparks. */
+const HOUR = 3600_000;
+
+/** How long after a night ends free members can send sparks. */
 export const SPARK_WINDOW_HOURS = 24;
 
-/** No single gender may take more than this share of an event's spots. */
-export const MAX_GENDER_SHARE = 0.6;
+/** Unlimited members get a longer window after every night. */
+export const UNLIMITED_WINDOW_HOURS = 72;
+
+/** Free members can send this many sparks per night. */
+export const FREE_SPARKS_PER_NIGHT = 3;
+
+/** Each "more time" purchase adds this many hours. */
+export const EXTRA_TIME_HOURS = 24;
+
+/** More time can be bought up to this long after a night ends. */
+export const EXTRA_TIME_BUY_DAYS = 7;
+
+/** "I'm here" works from this long before doors until the night ends. */
+export const CHECK_IN_OPENS_MINUTES = 60;
 
 /** Underground raves keep the address secret until this long before doors. */
 export const LOCATION_DROP_HOURS = 24;
 
-/** When the address and meet spot are revealed to the crew. */
+export const PRICES = {
+  EXTRA_TIME: { cents: 199, label: "24 more hours", unlimitedDays: 0 },
+  UNLIMITED_MONTH: { cents: 999, label: "Unlimited, one month", unlimitedDays: 30 },
+} as const;
+
+export type ProductKind = keyof typeof PRICES;
+
+/** When the address and meet spot are revealed to people going. */
 export function locationDropsAt(startsAt: Date) {
-  return new Date(startsAt.getTime() - LOCATION_DROP_HOURS * 3600_000);
+  return new Date(startsAt.getTime() - LOCATION_DROP_HOURS * HOUR);
 }
 
 type LocationViewer = {
   secret: boolean;
-  inCrew: boolean;
+  going: boolean;
   isHost: boolean;
   startsAt: Date;
   now?: Date;
@@ -27,60 +48,60 @@ const dropped = (v: LocationViewer) => (v.now ?? new Date()) >= locationDropsAt(
 
 /**
  * Club nights have a public address. Secret-location raves only show the
- * address to the crew, once it has dropped.
+ * address to people going, once it has dropped.
  */
 export function canSeeAddress(v: LocationViewer) {
   if (v.isHost || !v.secret) return true;
-  return v.inCrew && dropped(v);
+  return v.going && dropped(v);
 }
 
-/** The crew's meet spot is only ever for the crew (and drops with a secret address). */
+/** The singles' meet spot is only for people going (and drops with a secret address). */
 export function canSeeMeetup(v: LocationViewer) {
   if (v.isHost) return true;
-  return v.inCrew && (!v.secret || dropped(v));
+  return v.going && (!v.secret || dropped(v));
 }
 
-export function sparkWindow(endsAt: Date) {
-  return {
-    opens: endsAt,
-    closes: new Date(endsAt.getTime() + SPARK_WINDOW_HOURS * 3600_000),
-  };
+/** Members check themselves in from an hour before doors until the night ends. */
+export function canCheckIn(startsAt: Date, endsAt: Date, now = new Date()) {
+  return now.getTime() >= startsAt.getTime() - CHECK_IN_OPENS_MINUTES * 60_000 && now <= endsAt;
 }
 
-export function isSparkWindowOpen(endsAt: Date, now = new Date()) {
-  const { opens, closes } = sparkWindow(endsAt);
-  return now >= opens && now <= closes;
-}
-
-/** Share of RSVPs a person actually showed up to. New users start at 1. */
-export function reliabilityScore(attended: number, noShows: number) {
-  const total = attended + noShows;
-  return total === 0 ? 1 : attended / total;
-}
-
-/** Users who flake repeatedly go to the waitlist instead of getting a spot. */
-export function isLowReliability(attended: number, noShows: number) {
-  return noShows >= 2 && reliabilityScore(attended, noShows) < 0.5;
+export function hasUnlimited(unlimitedUntil: Date | null | undefined, now = new Date()) {
+  return !!unlimitedUntil && unlimitedUntil > now;
 }
 
 /**
- * Decide whether a new RSVP gets a spot or goes on the waitlist.
- * `goingGenders` lists the genders of people already holding a spot.
+ * One person's spark window for one night. It opens when the night ends.
+ * Each bit of extra time bought adds 24 hours, counted from whenever is
+ * later: the current close or the moment it was bought. So buying after the
+ * window closed reopens it for a full 24 hours.
  */
-export function rsvpDecision(opts: {
-  capacity: number;
-  goingGenders: Gender[];
-  gender: Gender;
-  attended: number;
-  noShows: number;
-}): "GOING" | "WAITLIST" {
-  const { capacity, goingGenders, gender } = opts;
-  if (goingGenders.length >= capacity) return "WAITLIST";
-  if (isLowReliability(opts.attended, opts.noShows)) return "WAITLIST";
-  const sameGender = goingGenders.filter((g) => g === gender).length;
-  const cap = Math.ceil(capacity * MAX_GENDER_SHARE);
-  if (sameGender + 1 > cap) return "WAITLIST";
-  return "GOING";
+export function sparkWindow(opts: { endsAt: Date; unlimited?: boolean; extraTimeBought?: Date[] }) {
+  const base = opts.unlimited ? UNLIMITED_WINDOW_HOURS : SPARK_WINDOW_HOURS;
+  let closes = opts.endsAt.getTime() + base * HOUR;
+  const bought = [...(opts.extraTimeBought ?? [])].sort((a, b) => a.getTime() - b.getTime());
+  for (const t of bought) closes = Math.max(closes, t.getTime()) + EXTRA_TIME_HOURS * HOUR;
+  return { opens: opts.endsAt, closes: new Date(closes) };
+}
+
+export function isSparkWindowOpen(window: { opens: Date; closes: Date }, now = new Date()) {
+  return now >= window.opens && now <= window.closes;
+}
+
+/** Extra time can be bought from doors until a week after the night ends. */
+export function canBuyExtraTime(startsAt: Date, endsAt: Date, now = new Date()) {
+  return now >= startsAt && now.getTime() <= endsAt.getTime() + EXTRA_TIME_BUY_DAYS * 24 * HOUR;
+}
+
+/** Sparks someone can still send at a night. Infinity for unlimited members. */
+export function sparksLeft(sentThisNight: number, unlimited: boolean) {
+  return unlimited ? Infinity : Math.max(0, FREE_SPARKS_PER_NIGHT - sentThisNight);
+}
+
+/** New end date when a month of unlimited is bought: stacks on time already paid for. */
+export function extendUnlimited(unlimitedUntil: Date | null | undefined, days: number, now = new Date()) {
+  const from = unlimitedUntil && unlimitedUntil > now ? unlimitedUntil : now;
+  return new Date(from.getTime() + days * 24 * HOUR);
 }
 
 /** Two people are compatible when each is looking for the other's gender. */

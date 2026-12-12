@@ -9,20 +9,22 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { requireUser } from "@/lib/auth";
 import { param, type SearchParams } from "@/lib/forms";
-import { age, GENDER_LABEL, reliabilityScore } from "@/lib/rules";
+import Link from "next/link";
+import { formatWhen } from "@/lib/format";
+import { age, FREE_SPARKS_PER_NIGHT, GENDER_LABEL, hasUnlimited } from "@/lib/rules";
 import { startVerification, updateProfile } from "./actions";
 
 const VERIFICATION_TEXT = {
-  UNVERIFIED: "Verify with a quick selfie before you join your first crew.",
+  UNVERIFIED: "Verify with a quick selfie before you go to your first night.",
   PENDING: "Thanks. Your selfie is being reviewed. This usually takes less than a day.",
-  VERIFIED: "You're verified. You can join any crew.",
+  VERIFIED: "You're verified. You can go to any night.",
   REJECTED: "We couldn't verify that selfie. Please try again in good light, facing the camera.",
 } as const;
 
 export default async function ProfilePage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser();
   const sp = await searchParams;
-  const score = reliabilityScore(user.attended, user.noShows);
+  const unlimited = hasUnlimited(user.unlimitedUntil);
   const canVerify = user.verification === "UNVERIFIED" || user.verification === "REJECTED";
 
   return (
@@ -47,7 +49,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
           <CardHeader>
             <CardTitle>About you</CardTitle>
             <CardDescription>
-              Only people from a crew you were in can see your profile.
+              Only people checked in at the same night can see your profile.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -96,14 +98,21 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Reliability</CardTitle>
+              <CardTitle>Your plan</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <p className="font-display text-3xl">{Math.round(score * 100)}%</p>
-              <p className="text-muted-foreground">
-                {user.attended} attended, {user.noShows} missed. People who show up
-                get first pick of crews.
-              </p>
+            <CardContent className="space-y-3 text-sm">
+              {unlimited ? (
+                <p>
+                  <span className="text-spark">Unlimited</span> until {formatWhen(user.unlimitedUntil!)}.
+                </p>
+              ) : (
+                <p className="text-muted-foreground">
+                  Free: {FREE_SPARKS_PER_NIGHT} sparks a night, 24 hours to send them.
+                </p>
+              )}
+              <Button asChild variant="outline" className="w-full">
+                <Link href="/plan">{unlimited ? "Manage plan" : "See unlimited"}</Link>
+              </Button>
             </CardContent>
           </Card>
         </div>

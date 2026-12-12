@@ -33,8 +33,14 @@ enum EventStatus {
 
 enum RsvpStatus {
   GOING
-  WAITLIST
   CANCELLED
+}
+
+enum PurchaseKind {
+  /// $1.99: 24 more hours to spark after one night
+  EXTRA_TIME
+  /// $9.99: one month of unlimited sparks and longer spark windows
+  UNLIMITED_MONTH
 }
 
 enum ReportStatus {
@@ -55,8 +61,10 @@ model User {
   photoUrl     String?
   role         Role               @default(USER)
   verification VerificationStatus @default(UNVERIFIED)
-  attended     Int                @default(0)
-  noShows      Int                @default(0)
+  /// Unlimited sparks are active while this is in the future.
+  unlimitedUntil       DateTime?
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?   @unique
   createdAt    DateTime           @default(now())
 
   sessions      Session[]
@@ -71,6 +79,7 @@ model User {
   reportsMade   Report[]  @relation("Reporter")
   reportsGot    Report[]  @relation("Reported")
   eventsCreated Event[]
+  purchases     Purchase[]
 }
 
 model Session {
@@ -98,23 +107,23 @@ model Event {
   category    String
   venue       String
   address     String
-  /// Where and when the crew meets before doors, e.g. "Bar Lumen, 8:30 pm"
+  /// Where singles who are going meet before doors, e.g. "Bar Lumen, 8:30 pm"
   meetup      String      @default("")
-  /// Underground raves: address and meet spot drop to the crew 24h before doors
+  /// Underground raves: address and meet spot drop to people going 24h before doors
   secretLocation Boolean  @default(false)
   city        String
   startsAt    DateTime
   endsAt      DateTime
-  capacity    Int
   priceCents  Int         @default(0)
   status      EventStatus @default(DRAFT)
   createdById String
   createdBy   User        @relation(fields: [createdById], references: [id])
   createdAt   DateTime    @default(now())
 
-  rsvps  Rsvp[]
-  sparks Spark[]
-  matches Match[]
+  rsvps     Rsvp[]
+  sparks    Spark[]
+  matches   Match[]
+  purchases Purchase[]
 
   @@index([city, startsAt])
 }
@@ -126,8 +135,10 @@ model Rsvp {
   userId    String
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   status    RsvpStatus
-  attended  Boolean? // null = not checked in yet
-  createdAt DateTime   @default(now())
+  /// Set when the member taps "I'm here" on the night. Only people checked
+  /// in can spark each other.
+  checkedInAt DateTime?
+  createdAt   DateTime   @default(now())
 
   @@unique([eventId, userId])
 }
@@ -194,4 +205,22 @@ model Report {
   details    String       @default("")
   status     ReportStatus @default(OPEN)
   createdAt  DateTime     @default(now())
+}
+
+model Purchase {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        PurchaseKind
+  /// The night extra time was bought for (EXTRA_TIME only)
+  eventId     String?
+  event       Event?       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  amountCents Int
+  /// "test" for the simulated checkout, "stripe" for real payments
+  provider    String
+  /// Payment id from the provider; unique so a retried webhook is applied once
+  providerRef String       @unique
+  createdAt   DateTime     @default(now())
+
+  @@index([userId, eventId])
 }

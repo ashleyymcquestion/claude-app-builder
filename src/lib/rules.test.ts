@@ -2,27 +2,84 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   age,
+  canBuyExtraTime,
+  canCheckIn,
   canSeeAddress,
   canSeeMeetup,
   compatible,
-  isLowReliability,
+  extendUnlimited,
+  hasUnlimited,
   isSparkWindowOpen,
   pairKey,
-  reliabilityScore,
-  rsvpDecision,
+  sparksLeft,
+  sparkWindow,
 } from "./rules";
 
 describe("spark window", () => {
-  const end = new Date("2026-06-01T20:00:00Z");
-  it("is closed before the event ends", () => {
-    assert.equal(isSparkWindowOpen(end, new Date("2026-06-01T19:59:00Z")), false);
+  const endsAt = new Date("2026-06-01T20:00:00Z");
+  const free = sparkWindow({ endsAt });
+  it("is closed before the night ends", () => {
+    assert.equal(isSparkWindowOpen(free, new Date("2026-06-01T19:59:00Z")), false);
   });
   it("is open for 24 hours after", () => {
-    assert.equal(isSparkWindowOpen(end, new Date("2026-06-01T20:00:00Z")), true);
-    assert.equal(isSparkWindowOpen(end, new Date("2026-06-02T19:59:00Z")), true);
+    assert.equal(isSparkWindowOpen(free, new Date("2026-06-01T20:00:00Z")), true);
+    assert.equal(isSparkWindowOpen(free, new Date("2026-06-02T19:59:00Z")), true);
   });
   it("closes after 24 hours", () => {
-    assert.equal(isSparkWindowOpen(end, new Date("2026-06-02T20:01:00Z")), false);
+    assert.equal(isSparkWindowOpen(free, new Date("2026-06-02T20:01:00Z")), false);
+  });
+  it("lasts 72 hours for unlimited members", () => {
+    const w = sparkWindow({ endsAt, unlimited: true });
+    assert.equal(w.closes.toISOString(), "2026-06-04T20:00:00.000Z");
+  });
+  it("adds 24 hours per purchase while the window is open", () => {
+    const w = sparkWindow({ endsAt, extraTimeBought: [new Date("2026-06-02T10:00:00Z"), new Date("2026-06-02T11:00:00Z")] });
+    assert.equal(w.closes.toISOString(), "2026-06-04T20:00:00.000Z");
+  });
+  it("reopens for a full 24 hours when bought after it closed", () => {
+    const w = sparkWindow({ endsAt, extraTimeBought: [new Date("2026-06-05T12:00:00Z")] });
+    assert.equal(w.closes.toISOString(), "2026-06-06T12:00:00.000Z");
+    assert.equal(isSparkWindowOpen(w, new Date("2026-06-05T13:00:00Z")), true);
+  });
+});
+
+describe("check-in", () => {
+  const startsAt = new Date("2026-06-06T22:00:00Z");
+  const endsAt = new Date("2026-06-07T04:00:00Z");
+  it("opens an hour before doors", () => {
+    assert.equal(canCheckIn(startsAt, endsAt, new Date("2026-06-06T20:59:00Z")), false);
+    assert.equal(canCheckIn(startsAt, endsAt, new Date("2026-06-06T21:00:00Z")), true);
+  });
+  it("closes when the night ends", () => {
+    assert.equal(canCheckIn(startsAt, endsAt, new Date("2026-06-07T04:00:00Z")), true);
+    assert.equal(canCheckIn(startsAt, endsAt, new Date("2026-06-07T04:01:00Z")), false);
+  });
+});
+
+describe("sparks and plans", () => {
+  const now = new Date("2026-06-01T12:00:00Z");
+  it("gives free members 3 sparks per night", () => {
+    assert.equal(sparksLeft(0, false), 3);
+    assert.equal(sparksLeft(3, false), 0);
+    assert.equal(sparksLeft(5, false), 0);
+  });
+  it("never runs out for unlimited members", () => assert.equal(sparksLeft(40, true), Infinity));
+  it("knows when unlimited is active", () => {
+    assert.equal(hasUnlimited(null, now), false);
+    assert.equal(hasUnlimited(new Date("2026-06-01T11:00:00Z"), now), false);
+    assert.equal(hasUnlimited(new Date("2026-06-02T00:00:00Z"), now), true);
+  });
+  it("stacks a new month on time already paid for", () => {
+    assert.equal(extendUnlimited(null, 30, now).toISOString(), "2026-07-01T12:00:00.000Z");
+    assert.equal(extendUnlimited(new Date("2026-06-11T12:00:00Z"), 30, now).toISOString(), "2026-07-11T12:00:00.000Z");
+    assert.equal(extendUnlimited(new Date("2026-05-01T00:00:00Z"), 30, now).toISOString(), "2026-07-01T12:00:00.000Z");
+  });
+  it("sells extra time from doors until a week after", () => {
+    const startsAt = new Date("2026-05-31T22:00:00Z");
+    const endsAt = new Date("2026-06-01T04:00:00Z");
+    assert.equal(canBuyExtraTime(startsAt, endsAt, new Date("2026-05-31T21:00:00Z")), false);
+    assert.equal(canBuyExtraTime(startsAt, endsAt, new Date("2026-06-07T12:00:00Z")), true);
+    assert.equal(canBuyExtraTime(startsAt, endsAt, new Date("2026-06-08T05:00:00Z")), false);
   });
 });
 
@@ -32,52 +89,23 @@ describe("location drop", () => {
   const after = new Date("2026-06-05T23:00:00Z"); // 23h before doors
   const rave = { secret: true, isHost: false, startsAt };
   const club = { secret: false, isHost: false, startsAt };
-  it("keeps a secret address from the crew until 24 hours before", () => {
-    assert.equal(canSeeAddress({ ...rave, inCrew: true, now: before }), false);
-    assert.equal(canSeeAddress({ ...rave, inCrew: true, now: after }), true);
-    assert.equal(canSeeMeetup({ ...rave, inCrew: true, now: before }), false);
-    assert.equal(canSeeMeetup({ ...rave, inCrew: true, now: after }), true);
+  it("keeps a secret address from people going until 24 hours before", () => {
+    assert.equal(canSeeAddress({ ...rave, going: true, now: before }), false);
+    assert.equal(canSeeAddress({ ...rave, going: true, now: after }), true);
+    assert.equal(canSeeMeetup({ ...rave, going: true, now: before }), false);
+    assert.equal(canSeeMeetup({ ...rave, going: true, now: after }), true);
   });
-  it("never shows a secret address outside the crew", () => {
-    assert.equal(canSeeAddress({ ...rave, inCrew: false, now: after }), false);
+  it("never shows a secret address to people not going", () => {
+    assert.equal(canSeeAddress({ ...rave, going: false, now: after }), false);
   });
-  it("shows a club's address to everyone, but the meet spot only to the crew", () => {
-    assert.equal(canSeeAddress({ ...club, inCrew: false, now: before }), true);
-    assert.equal(canSeeMeetup({ ...club, inCrew: false, now: after }), false);
-    assert.equal(canSeeMeetup({ ...club, inCrew: true, now: before }), true);
+  it("shows a club's address to everyone, but the meet spot only to people going", () => {
+    assert.equal(canSeeAddress({ ...club, going: false, now: before }), true);
+    assert.equal(canSeeMeetup({ ...club, going: false, now: after }), false);
+    assert.equal(canSeeMeetup({ ...club, going: true, now: before }), true);
   });
   it("always shows everything to the host", () => {
-    assert.equal(canSeeAddress({ ...rave, isHost: true, inCrew: false, now: before }), true);
-    assert.equal(canSeeMeetup({ ...rave, isHost: true, inCrew: false, now: before }), true);
-  });
-});
-
-describe("reliability", () => {
-  it("starts new members at 100%", () => assert.equal(reliabilityScore(0, 0), 1));
-  it("is the share of events attended", () => assert.equal(reliabilityScore(3, 1), 0.75));
-  it("flags repeat no-shows only", () => {
-    assert.equal(isLowReliability(0, 1), false);
-    assert.equal(isLowReliability(1, 2), true);
-    assert.equal(isLowReliability(4, 2), false);
-  });
-});
-
-describe("rsvpDecision", () => {
-  const base = { capacity: 10, attended: 0, noShows: 0 };
-  it("gives a place when there's room", () => {
-    assert.equal(rsvpDecision({ ...base, goingGenders: [], gender: "WOMAN" }), "GOING");
-  });
-  it("waitlists when full", () => {
-    const goingGenders = Array(5).fill("WOMAN").concat(Array(5).fill("MAN"));
-    assert.equal(rsvpDecision({ ...base, goingGenders, gender: "NONBINARY" }), "WAITLIST");
-  });
-  it("keeps any one gender to 60% of places", () => {
-    const six = Array(6).fill("MAN");
-    assert.equal(rsvpDecision({ ...base, goingGenders: six, gender: "MAN" }), "WAITLIST");
-    assert.equal(rsvpDecision({ ...base, goingGenders: six, gender: "WOMAN" }), "GOING");
-  });
-  it("waitlists repeat no-shows", () => {
-    assert.equal(rsvpDecision({ ...base, goingGenders: [], gender: "MAN", attended: 0, noShows: 2 }), "WAITLIST");
+    assert.equal(canSeeAddress({ ...rave, isHost: true, going: false, now: before }), true);
+    assert.equal(canSeeMeetup({ ...rave, isHost: true, going: false, now: before }), true);
   });
 });
 

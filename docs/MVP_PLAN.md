@@ -13,13 +13,13 @@ A common setup that's easy to deploy later (e.g. Vercel + a managed Postgres).
 - [x] Sign-up and login
 - [x] Profiles (photos, bio, who you're looking for)
 - [x] Event list of nearby events (map view later)
-- [x] RSVP (with capacity and balance limits)
-- [x] Private "sparks" for 24 hours after an event
+- [x] "I'm going" and self check-in ("I'm here") on the night
+- [x] Private "sparks" after a night: 3 free per night, 24-hour window
 - [x] Chat that opens only on a mutual spark
 - [x] Block and report
 - [x] Admin dashboard to create and run events
-- [x] Reliability score (attendance / no-shows)
-- [x] Crew meet spot (crew only) and secret locations that drop 24h before doors
+- [x] Singles meet spot (people going only) and secret locations that drop 24h before doors
+- [x] $1.99 for 24 more hours, $9.99/month Unlimited (test checkout; Stripe when keys are set)
 
 ## Safety and privacy
 

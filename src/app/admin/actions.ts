@@ -5,14 +5,14 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { setAttendance } from "@/lib/events";
+import { clearCheckIn } from "@/lib/events";
 import { fail, firstIssue } from "@/lib/forms";
 
 const id = z.string().min(1).max(50);
 
 const eventSchema = z
   .object({
-    title: z.string().trim().min(3, "Give the rave a title, like the artist or night.").max(100),
+    title: z.string().trim().min(3, "Give the night a title, like the artist or night.").max(100),
     category: z.string().trim().min(2, "Add a genre, like Techno or Indie rock.").max(40),
     description: z.string().trim().min(10, "Add a short description.").max(3000),
     venue: z.string().trim().min(2, "Add the venue name.").max(100),
@@ -22,7 +22,6 @@ const eventSchema = z
     city: z.string().trim().min(2, "Add the city.").max(60),
     startsAt: z.coerce.date({ message: "Add a start time." }),
     endsAt: z.coerce.date({ message: "Add an end time." }),
-    capacity: z.coerce.number().int().min(4, "Crews need at least 4 spots.").max(40, "Keep crews to 40 spots or fewer."),
     price: z.coerce.number().min(0, "Price can't be negative.").max(500),
   })
   .refine((e) => e.endsAt > e.startsAt, { message: "The end time must be after doors open." });
@@ -59,11 +58,11 @@ export async function setEventStatus(formData: FormData) {
   revalidatePath("/admin");
 }
 
-export async function markAttendance(formData: FormData) {
+/** Undo a self check-in for someone who clearly wasn't at the night. */
+export async function undoCheckIn(formData: FormData) {
   await requireAdmin();
   const rsvpId = id.parse(formData.get("rsvpId"));
-  const attended = formData.get("attended") === "yes";
-  await setAttendance(rsvpId, attended);
+  await clearCheckIn(rsvpId);
   const eventId = id.parse(formData.get("eventId"));
   revalidatePath(`/admin/events/${eventId}`);
 }

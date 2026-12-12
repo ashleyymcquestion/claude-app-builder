@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { param, type SearchParams } from "@/lib/forms";
-import { age, GENDER_LABEL, reliabilityScore } from "@/lib/rules";
-import { markAttendance, setEventStatus, updateEvent } from "../../actions";
+import { formatWhen } from "@/lib/format";
+import { age, GENDER_LABEL } from "@/lib/rules";
+import { setEventStatus, undoCheckIn, updateEvent } from "../../actions";
 import { EventForm } from "../../EventForm";
 
 export default async function AdminEventPage({
@@ -24,7 +25,7 @@ export default async function AdminEventPage({
     where: { id },
     include: {
       rsvps: {
-        where: { status: { in: ["GOING", "WAITLIST"] } },
+        where: { status: "GOING" },
         include: { user: true },
         orderBy: { createdAt: "asc" },
       },
@@ -32,8 +33,8 @@ export default async function AdminEventPage({
   });
   if (!event) notFound();
 
-  const going = event.rsvps.filter((r) => r.status === "GOING");
-  const waitlist = event.rsvps.filter((r) => r.status === "WAITLIST");
+  const going = event.rsvps;
+  const here = going.filter((r) => r.checkedInAt).length;
   const started = event.startsAt <= new Date();
   const genderCounts = going.reduce<Record<string, number>>((acc, r) => {
     acc[GENDER_LABEL[r.user.gender]] = (acc[GENDER_LABEL[r.user.gender]] ?? 0) + 1;
@@ -56,66 +57,47 @@ export default async function AdminEventPage({
         <Badge variant="secondary">{event.status.charAt(0) + event.status.slice(1).toLowerCase()}</Badge>
         {event.status !== "PUBLISHED" && statusButton("PUBLISHED", "Publish", "default")}
         {event.status === "PUBLISHED" && !started && statusButton("DRAFT", "Unpublish", "outline")}
-        {event.status !== "CANCELLED" && !started && statusButton("CANCELLED", "Cancel rave", "destructive")}
+        {event.status !== "CANCELLED" && !started && statusButton("CANCELLED", "Cancel night", "destructive")}
       </div>
-      {param(sp, "saved") && <Notice message="Rave saved." />}
+      {param(sp, "saved") && <Notice message="Night saved." />}
 
       <section className="space-y-3">
         <h2 className="text-2xl">
-          Crew: {going.length}/{event.capacity}
-          {Object.keys(genderCounts).length > 0 && (
-            <span className="ml-2 text-sm text-muted-foreground">
-              ({Object.entries(genderCounts).map(([g, n]) => `${n} ${g.toLowerCase()}`).join(", ")})
-            </span>
-          )}
+          Going: {going.length}
+          <span className="ml-2 text-sm text-muted-foreground">
+            {here} checked in
+            {Object.keys(genderCounts).length > 0 &&
+              ` · ${Object.entries(genderCounts).map(([g, n]) => `${n} ${g.toLowerCase()}`).join(", ")}`}
+          </span>
         </h2>
-        {started && going.length > 0 && (
-          <p className="text-sm text-muted-foreground">
-            Check the crew in at the meet-up or after the rave. Only people marked as here can spark
-            each other, and no-shows lower someone&apos;s reliability.
-          </p>
-        )}
+        <p className="text-sm text-muted-foreground">
+          Members check themselves in with &quot;I&apos;m here&quot; from an hour before doors. Only
+          checked-in people can spark each other. Undo a check-in if someone clearly wasn&apos;t there.
+        </p>
         {going.length === 0 ? (
-          <p className="text-muted-foreground">Nobody is on the list yet.</p>
+          <p className="text-muted-foreground">Nobody is going yet.</p>
         ) : (
           <ul className="grid gap-2">
             {going.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-md border bg-card p-3 text-sm">
                 <span className="flex-1">
                   <span className="font-medium">{r.user.name}</span>, {age(r.user.birthdate)}, {GENDER_LABEL[r.user.gender]}
-                  <span className="text-muted-foreground">
-                    {" "}· reliability {Math.round(reliabilityScore(r.user.attended, r.user.noShows) * 100)}%
-                  </span>
                 </span>
-                {started && (
-                  <>
-                    <span className="text-muted-foreground">
-                      {r.attended === true ? "Here" : r.attended === false ? "No-show" : "Not checked in"}
-                    </span>
-                    {(["yes", "no"] as const).map((v) => (
-                      <form key={v} action={markAttendance}>
-                        <input type="hidden" name="eventId" value={event.id} />
-                        <input type="hidden" name="rsvpId" value={r.id} />
-                        <input type="hidden" name="attended" value={v} />
-                        <Button
-                          size="sm"
-                          variant={(r.attended === true && v === "yes") || (r.attended === false && v === "no") ? "default" : "outline"}
-                          aria-label={`Mark ${r.user.name} as ${v === "yes" ? "here" : "a no-show"}`}
-                        >
-                          {v === "yes" ? "Here" : "No-show"}
-                        </Button>
-                      </form>
-                    ))}
-                  </>
+                <span className="text-muted-foreground">
+                  {r.checkedInAt ? `Checked in ${formatWhen(r.checkedInAt)}` : "Not checked in"}
+                </span>
+                {r.checkedInAt && (
+                  <form action={undoCheckIn}>
+                    <input type="hidden" name="eventId" value={event.id} />
+                    <input type="hidden" name="rsvpId" value={r.id} />
+                    <Button size="sm" variant="outline" aria-label={`Undo ${r.user.name}'s check-in`}>
+                      Undo check-in
+                    </Button>
+                  </form>
                 )}
               </li>
             ))}
           </ul>
-        )}
-        {waitlist.length > 0 && (
-          <p className="text-sm text-muted-foreground">
-            Waitlist: {waitlist.map((r) => `${r.user.name} (${GENDER_LABEL[r.user.gender]})`).join(", ")}
-          </p>
         )}
       </section>
 

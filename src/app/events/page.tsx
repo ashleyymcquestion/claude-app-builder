@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { param, type SearchParams } from "@/lib/forms";
-import { isSparkWindowOpen } from "@/lib/rules";
+import { canCheckIn, hasUnlimited, isSparkWindowOpen, sparkWindow, UNLIMITED_WINDOW_HOURS } from "@/lib/rules";
 
 export default async function EventsPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser();
@@ -13,11 +13,12 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   const city = (param(sp, "city") ?? user.city).trim();
   const now = new Date();
 
-  const [events, mine] = await Promise.all([
+  const recent = new Date(now.getTime() - UNLIMITED_WINDOW_HOURS * 3600_000);
+  const [events, mine, extraTime] = await Promise.all([
     prisma.event.findMany({
       where: {
         status: "PUBLISHED",
-        startsAt: { gt: now },
+        endsAt: { gt: now },
         ...(city ? { city: { equals: city, mode: "insensitive" } } : {}),
       },
       omit: { address: true, meetup: true },
@@ -26,11 +27,16 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
       take: 50,
     }),
     prisma.rsvp.findMany({
-      where: { userId: user.id, status: { in: ["GOING", "WAITLIST"] }, event: { endsAt: { gt: new Date(now.getTime() - 24 * 3600_000) } } },
+      where: { userId: user.id, status: "GOING", event: { endsAt: { gt: recent } } },
       include: { event: { omit: { address: true, meetup: true } } },
       orderBy: { event: { startsAt: "asc" } },
     }),
+    prisma.purchase.findMany({
+      where: { userId: user.id, kind: "EXTRA_TIME", event: { endsAt: { gt: recent } } },
+      select: { eventId: true, createdAt: true },
+    }),
   ]);
+  const unlimited = hasUnlimited(user.unlimitedUntil, now);
 
   const myIds = new Set(mine.map((r) => r.eventId));
 
@@ -40,8 +46,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
         <section className="space-y-4">
           <h1 className="text-4xl">Your nights out</h1>
           <div className="grid gap-4">
-            {mine.map(({ event, status, attended }) => {
-              const sparkOpen = attended === true && isSparkWindowOpen(event.endsAt, now);
+            {mine.map(({ event, checkedInAt }) => {
+              const bought = extraTime.filter((p) => p.eventId === event.id).map((p) => p.createdAt);
+              const window = sparkWindow({ endsAt: event.endsAt, unlimited, extraTimeBought: bought });
+              const sparkOpen = !!checkedInAt && isSparkWindowOpen(window, now);
               return (
                 <Invite
                   key={event.id}
@@ -56,11 +64,15 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
                     sparkOpen ? (
                       <span className="font-medium text-spark">Sparks are open. Who did you click with?</span>
                     ) : event.endsAt < now ? (
-                      <span className="text-muted-foreground">Sparks open once the host checks the crew in</span>
-                    ) : status === "GOING" ? (
-                      <span className="text-primary">You&apos;re in the crew</span>
+                      <span className="text-muted-foreground">
+                        {checkedInAt ? "Your spark window has closed" : "You didn't check in at this night"}
+                      </span>
+                    ) : checkedInAt ? (
+                      <span className="text-primary">You&apos;re checked in</span>
+                    ) : canCheckIn(event.startsAt, event.endsAt, now) ? (
+                      <span className="font-medium text-primary">Here now? Tap to check in</span>
                     ) : (
-                      <span className="text-muted-foreground">You&apos;re on the waitlist</span>
+                      <span className="text-primary">You&apos;re going</span>
                     )
                   }
                 />
@@ -81,7 +93,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
         </div>
         {events.length === 0 ? (
           <div className="rounded-md border border-dashed p-8 text-center text-muted-foreground">
-            <p>No raves with a crew {city ? `in ${city}` : ""} yet. New ones are added every week.</p>
+            <p>No raves or club nights {city ? `in ${city}` : ""} yet. New ones are added every week.</p>
             {city && (
               <p className="mt-2">
                 <Link href="/events?city=" className="text-primary underline-offset-4 hover:underline">
@@ -93,7 +105,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
         ) : (
           <div className="grid gap-4">
             {events.map((e) => {
-              const left = Math.max(0, e.capacity - e._count.rsvps);
+              const count = e._count.rsvps;
               return (
                 <Invite
                   key={e.id}
@@ -106,11 +118,11 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
                   secret={e.secretLocation}
                   footer={
                     myIds.has(e.id) ? (
-                      <span className="text-primary">You&apos;re in the crew</span>
-                    ) : left === 0 ? (
-                      <span className="text-muted-foreground">Crew full. Join the waitlist</span>
+                      <span className="text-primary">You&apos;re going</span>
+                    ) : e.startsAt <= now ? (
+                      <span className="text-primary">On now · {count} {count === 1 ? "single" : "singles"} going</span>
                     ) : (
-                      <span className="text-primary">{left} of {e.capacity} spots left in the crew</span>
+                      <span className="text-muted-foreground">{count} {count === 1 ? "single" : "singles"} going</span>
                     )
                   }
                 />

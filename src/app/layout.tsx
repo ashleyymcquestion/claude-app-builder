@@ -11,7 +11,7 @@ const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
   title: "spark: go to the rave, leave with a spark",
-  description: "Small crews of singles going to underground raves and club nights together. Private sparks afterward. No swiping.",
+  description: "Singles at underground raves and club nights. Check in, then spark the people you met. No swiping.",
 };
 
 const navLink = "rounded-md px-2 py-1 text-muted-foreground hover:text-foreground";

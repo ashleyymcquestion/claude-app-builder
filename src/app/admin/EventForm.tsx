@@ -31,7 +31,7 @@ export function EventForm({
           <Input id="category" name="category" required maxLength={40} defaultValue={event?.category} placeholder="Techno" />
         </Field>
       </div>
-      <Field id="description" label="Description" hint="Who's playing, what the night is like, and anything the crew should know (dress code, last entry, re-entry).">
+      <Field id="description" label="Description" hint="Who's playing, what the night is like, and anything people going should know (dress code, last entry, re-entry).">
         <Textarea id="description" name="description" required maxLength={3000} rows={5} defaultValue={event?.description} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -45,7 +45,7 @@ export function EventForm({
           <Input id="city" name="city" required maxLength={60} defaultValue={event?.city} />
         </Field>
       </div>
-      <Field id="meetup" label="Crew meet spot" hint="Where and when the crew meets before doors, so nobody walks in alone. Only the crew sees it.">
+      <Field id="meetup" label="Singles meet spot" hint="Where and when singles going meet before doors, so nobody walks in alone. Only people going see it.">
         <Input id="meetup" name="meetup" maxLength={200} defaultValue={event?.meetup} placeholder="Bar Lumen, two doors down, 9:30 pm" />
       </Field>
       <label className="flex items-start gap-3 text-sm">
@@ -58,19 +58,16 @@ export function EventForm({
         <span>
           <span className="font-medium">Secret location</span>
           <span className="block text-muted-foreground">
-            The address and meet spot drop to the crew 24 hours before doors. Use for underground raves.
+            The address and meet spot drop to people going 24 hours before doors. Use for underground raves.
           </span>
         </span>
       </label>
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Field id="startsAt" label="Doors">
           <Input id="startsAt" name="startsAt" type="datetime-local" required defaultValue={toInput(event?.startsAt)} />
         </Field>
         <Field id="endsAt" label="Ends" hint="Sparks open at this time.">
           <Input id="endsAt" name="endsAt" type="datetime-local" required defaultValue={toInput(event?.endsAt)} />
-        </Field>
-        <Field id="capacity" label="Crew size" hint="4 to 40">
-          <Input id="capacity" name="capacity" type="number" min={4} max={40} required defaultValue={event?.capacity ?? 10} />
         </Field>
         <Field id="price" label="Ticket ($)" hint="0 for free entry">
           <Input id="price" name="price" type="number" min={0} max={500} step="0.01" required defaultValue={event ? event.priceCents / 100 : 0} />

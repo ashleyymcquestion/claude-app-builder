@@ -1,9 +1,15 @@
 # Project notes for Claude
 
-Nightlife dating app ("spark"). Small crews of singles go to underground raves
-and club nights together, meet up before doors, then privately spark each other
-for 24 hours afterward. A chat opens only when both people spark. No swiping,
-no browsing feed of profiles. (Code still calls a night an `Event`.)
+Nightlife dating app ("spark"). Singles say they're going to an underground
+rave or club night, can meet at the night's meet spot before doors, check
+themselves in ("I'm here"), then privately spark each other afterward. A chat
+opens only when both people spark. No swiping, no browsing feed of profiles.
+(Code still calls a night an `Event`.)
+
+Money: free members get 3 sparks a night and 24 hours to send them. $1.99 buys
+24 more hours on one night. Unlimited is $9.99 a month: unlimited sparks and a
+72-hour window. Prices and limits live in `src/lib/rules.ts` (`PRICES` and the
+constants above it); payments in `src/lib/billing.ts`.
 
 ## Stack
 - Next.js 15 (App Router, server components, server actions), TypeScript
@@ -15,7 +21,13 @@ no browsing feed of profiles. (Code still calls a night an `Event`.)
 ## Rules that must never break
 - A spark is never revealed to the other person unless it is mutual.
 - Blocking hides people from each other everywhere: events, sparks, chat.
-- Only people marked as attended at an event can spark each other.
+- Only people checked in at a night can spark each other, inside their own
+  spark window (`sparkStatus` in `src/lib/events.ts`).
+- Free members can't send more than 3 sparks a night; the limit is checked on
+  the server in a serializable transaction, never only in the page.
+- Purchases are applied only by the Stripe webhook after its signature checks
+  out, or by the test checkout, which is refused in production unless
+  `ALLOW_TEST_PAYMENTS=1`. Prices come from `PRICES`, never from the request.
 - Secret-location addresses and all meet spots follow `canSeeAddress` /
   `canSeeMeetup` in `src/lib/rules.ts`. Never load them in a query for someone
   who can't see them (use `omit`), so they can't leak into the page payload.

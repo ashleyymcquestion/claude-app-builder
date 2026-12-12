@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
+import { formatPrice } from "@/lib/format";
+import { FREE_SPARKS_PER_NIGHT, PRICES, SPARK_WINDOW_HOURS, UNLIMITED_WINDOW_HOURS } from "@/lib/rules";
 import { Button } from "@/components/ui/button";
 
 const steps = [
-  ["Get verified", "A quick selfie check, so everyone in your crew is a real person."],
-  ["Pick a night", "Underground raves, warehouse parties, Hollywood club nights. Each one has a crew of 6 to 12 singles, balanced by who's looking for whom."],
-  ["Get the meet spot", "The crew meets up before doors and goes in together. For secret raves, the address and meet spot drop 24 hours before."],
-  ["Spark after the last set", "For 24 hours, spark anyone you clicked with. If they spark you too, a chat opens. If not, nobody ever knows."],
+  ["Get verified", "A quick selfie check, so everyone you meet is a real person."],
+  ["Pick a night", "Underground raves, warehouse parties, Hollywood club nights. See how many singles are going, get your ticket, tap I'm going."],
+  ["Check in when you get there", "Meet other singles at the meet spot before doors, then tap I'm here. For secret raves, the address and meet spot drop 24 hours before."],
+  ["Spark after the last set", "Spark up to 3 people you clicked with. If they spark you too, a chat opens. If not, nobody ever knows."],
 ];
 
 /** A sample rave, so the first thing people see is the product itself. */
@@ -24,8 +26,8 @@ function SampleShow() {
           <p className="text-xs text-muted-foreground">Techno</p>
           <p className="font-display text-2xl leading-tight">Halcyon Assembly, all-night set</p>
           <p className="text-sm text-muted-foreground">Warehouse, Arts District, doors 10 pm · $30 ticket</p>
-          <p className="text-sm text-spark">Secret location: drops to the crew 24 hours before</p>
-          <p className="pt-1 text-sm text-primary">4 of 10 spots left in the crew</p>
+          <p className="text-sm text-spark">Secret location: drops to everyone going 24 hours before</p>
+          <p className="pt-1 text-sm text-primary">38 singles going</p>
         </div>
       </div>
     </div>
@@ -42,8 +44,8 @@ export default async function Home() {
             Go to the rave. Leave with a spark.
           </h1>
           <p className="mx-auto max-w-lg text-lg text-muted-foreground">
-            Join a small crew of singles heading to an underground rave or a
-            club night. No swiping: you only match with people you&apos;ve met on the dance floor.
+            See which singles are going to an underground rave or a club night,
+            then go. No swiping: you only match with people you&apos;ve met on the dance floor.
           </p>
         </div>
         <div className="flex justify-center gap-3">
@@ -65,6 +67,15 @@ export default async function Home() {
             </li>
           ))}
         </ol>
+      </section>
+      <section aria-labelledby="pricing" className="space-y-4 border-t pt-10">
+        <h2 id="pricing" className="text-2xl">Free to go out</h2>
+        <p className="max-w-2xl text-muted-foreground">
+          Going, checking in and chatting with matches are free, with {FREE_SPARKS_PER_NIGHT} sparks a
+          night and {SPARK_WINDOW_HOURS} hours to send them. Need longer? {formatPrice(PRICES.EXTRA_TIME.cents)} adds
+          24 hours to any night. Or go unlimited for {formatPrice(PRICES.UNLIMITED_MONTH.cents)} a month: as many
+          sparks as you like and {UNLIMITED_WINDOW_HOURS} hours after every night.
+        </p>
       </section>
     </div>
   );

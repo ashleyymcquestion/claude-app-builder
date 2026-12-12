@@ -25,6 +25,7 @@ const people: { name: string; gender: Gender; seeking: Gender[]; bio: string }[]
 
 async function main() {
   await prisma.$transaction([
+    prisma.purchase.deleteMany(),
     prisma.message.deleteMany(),
     prisma.match.deleteMany(),
     prisma.spark.deleteMany(),
@@ -63,7 +64,6 @@ async function main() {
           birthdate: new Date(1990 + (i % 9), i % 12, 10 + i),
           city: CITY,
           verification: "VERIFIED",
-          attended: 1,
         },
       }),
     );
@@ -84,24 +84,50 @@ async function main() {
 
   const base = { createdById: admin.id, city: CITY, status: "PUBLISHED" as const };
 
+  // Leo pays for unlimited (a test-mode purchase), so his sparks never run out.
+  const leo = users[5];
+  await prisma.user.update({ where: { id: leo.id }, data: { unlimitedUntil: hours(24 * 20) } });
+  await prisma.purchase.create({
+    data: { userId: leo.id, kind: "UNLIMITED_MONTH", amountCents: 999, provider: "test", providerRef: "test_seed_leo" },
+  });
+
   // Ended two hours ago, everyone checked in: sparks are open.
   const lastNight = await prisma.event.create({
     data: {
       ...base,
       title: "Night Shift: deep house till 4",
       category: "House · Hollywood club night",
-      description: "Velour Room's Friday residency. Two rooms: deep house downstairs, disco edits on the roof. The crew holds a booth near the dance floor until midnight.",
+      description: "Velour Room's Friday residency. Two rooms: deep house downstairs, disco edits on the roof. Singles going hold a booth near the dance floor until midnight.",
       venue: "Velour Room, Hollywood",
       address: "Demo address, Hollywood",
       meetup: "Bar Nocturne on Selma Ave, 10:30 pm. Look for the violet wristbands.",
       startsAt: hours(-7),
       endsAt: hours(-2),
-      capacity: 10,
       priceCents: 4000,
     },
   });
   for (const u of users) {
-    await prisma.rsvp.create({ data: { eventId: lastNight.id, userId: u.id, status: "GOING", attended: true } });
+    await prisma.rsvp.create({ data: { eventId: lastNight.id, userId: u.id, status: "GOING", checkedInAt: hours(-6) } });
+  }
+
+  // On right now: Maya is going but hasn't tapped "I'm here" yet.
+  const tonight = await prisma.event.create({
+    data: {
+      ...base,
+      title: "Pulse: Hollywood Fridays",
+      category: "House and techno · Hollywood club night",
+      description: "Big room, bigger system. Resident DJs till close. Dress code: no sportswear.",
+      venue: "Club Halo, Hollywood",
+      address: "Demo address, Cahuenga Blvd, Hollywood",
+      meetup: "Patio at Cafe Lumen next door, 9:30 pm.",
+      startsAt: hours(-1),
+      endsAt: hours(4),
+      priceCents: 3000,
+    },
+  });
+  await prisma.rsvp.create({ data: { eventId: tonight.id, userId: users[0].id, status: "GOING" } });
+  for (const u of [users[5], users[7]]) {
+    await prisma.rsvp.create({ data: { eventId: tonight.id, userId: u.id, status: "GOING", checkedInAt: hours(-0.5) } });
   }
 
   // Secret location, more than 24h away: address and meet spot stay hidden.
@@ -117,7 +143,6 @@ async function main() {
       meetup: "Taqueria La Lumbre, Santa Fe Ave, 10:15 pm. Eat first, then we walk over together.",
       startsAt: hours(54),
       endsAt: hours(62),
-      capacity: 12,
       priceCents: 3000,
     },
   });
@@ -125,7 +150,7 @@ async function main() {
     await prisma.rsvp.create({ data: { eventId: warehouse.id, userId: u.id, status: "GOING" } });
   }
 
-  // Secret location within 24h: the address has dropped to the crew.
+  // Secret location within 24h: the address has dropped to people going.
   const jungle = await prisma.event.create({
     data: {
       ...base,
@@ -138,7 +163,6 @@ async function main() {
       meetup: "Corner Store Coffee on 8th, 9:45 pm.",
       startsAt: hours(20),
       endsAt: hours(26),
-      capacity: 10,
       priceCents: 2500,
     },
   });
@@ -157,7 +181,6 @@ async function main() {
       meetup: "Lobby bar, 7:30 pm.",
       startsAt: hours(100),
       endsAt: hours(106),
-      capacity: 10,
       priceCents: 3500,
     },
   });
@@ -173,12 +196,11 @@ async function main() {
       address: "TBC",
       startsAt: hours(200),
       endsAt: hours(208),
-      capacity: 12,
       priceCents: 2000,
     },
   });
 
-  console.log(`Seeded. Log in as host@spark.test or maya@spark.test (password: ${DEMO_PASSWORD}).`);
+  console.log(`Seeded. Log in as host@spark.test or maya@spark.test (free) or leo@spark.test (unlimited) (password: ${DEMO_PASSWORD}).`);
 }
 
 main()

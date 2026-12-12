@@ -4,16 +4,20 @@ import { FormError, Notice } from "@/components/FormError";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { sparkStatus } from "@/lib/events";
 import { formatPrice, formatWhen } from "@/lib/format";
 import { param, type SearchParams } from "@/lib/forms";
 import {
+  canBuyExtraTime,
+  canCheckIn,
   canSeeAddress,
   canSeeMeetup,
-  isSparkWindowOpen,
+  FREE_SPARKS_PER_NIGHT,
   locationDropsAt,
-  sparkWindow,
+  PRICES,
 } from "@/lib/rules";
-import { cancelRsvpAction, rsvpAction } from "./actions";
+import { startCheckoutAction } from "../../billing/actions";
+import { cancelGoingAction, checkInAction, goingAction } from "./actions";
 
 export default async function EventPage({
   params,
@@ -37,15 +41,14 @@ export default async function EventPage({
   const mine = await prisma.rsvp.findUnique({ where: { eventId_userId: { eventId: id, userId: user.id } } });
 
   const now = new Date();
-  const left = Math.max(0, found.capacity - found._count.rsvps);
-  const upcoming = found.startsAt > now;
-  const active = mine && mine.status !== "CANCELLED";
-  const sparkOpen = mine?.attended === true && isSparkWindowOpen(found.endsAt, now);
-  const rsvpMsg = param(sp, "rsvp");
-  const inCrew = mine?.status === "GOING";
+  const finished = found.endsAt <= now;
+  const going = mine?.status === "GOING";
+  const checkInOpen = found.status === "PUBLISHED" && canCheckIn(found.startsAt, found.endsAt, now);
+  const sparks = going && mine.checkedInAt ? await sparkStatus(user, found) : null;
+  const done = param(sp, "done");
   const viewer = {
     secret: found.secretLocation,
-    inCrew,
+    going,
     isHost: user.role === "ADMIN",
     startsAt: found.startsAt,
     now,
@@ -66,7 +69,7 @@ export default async function EventPage({
   return (
     <article className="mx-auto max-w-2xl space-y-8">
       <Link href="/events" className="text-sm text-muted-foreground hover:text-foreground">
-        All raves
+        All nights
       </Link>
       <header className="space-y-3">
         <p className="text-sm text-muted-foreground">{event.category}</p>
@@ -76,18 +79,18 @@ export default async function EventPage({
         )}
       </header>
 
-      {/* The meet spot is the heart of the night: crew only, and for secret
-          raves it drops with the address. */}
-      {upcoming && (!showMeetup || event.meetup) && (
+      {/* The meet spot is for people going, and for secret raves it drops
+          with the address. */}
+      {!finished && (!showMeetup || event.meetup) && (
         <section className="rounded-md border border-spark/50 bg-spark/5 p-5" aria-labelledby="meetup">
-          <h2 id="meetup" className="text-2xl text-spark">Crew meet spot</h2>
+          <h2 id="meetup" className="text-2xl text-spark">Singles meet spot</h2>
           {showMeetup ? (
             <p className="mt-1 text-lg">{event.meetup}</p>
           ) : (
             <p className="mt-1 text-muted-foreground">
-              {inCrew
-                ? `Drops to the crew ${formatWhen(dropsAt)}.`
-                : "Join the crew to get the meet spot. You'll meet up before doors and go in together."}
+              {going
+                ? `Drops to everyone going ${formatWhen(dropsAt)}.`
+                : "Say you're going to get the meet spot, where singles going tonight meet before doors."}
             </p>
           )}
         </section>
@@ -106,7 +109,7 @@ export default async function EventPage({
           ) : (
             <dd className="text-sm text-muted-foreground">
               Secret location in {event.city}.{" "}
-              {inCrew ? `Address drops ${formatWhen(dropsAt)}.` : "The address drops to the crew 24 hours before."}
+              {going ? `Address drops ${formatWhen(dropsAt)}.` : "The address drops to everyone going 24 hours before."}
             </dd>
           )}
         </div>
@@ -119,56 +122,119 @@ export default async function EventPage({
       <p className="whitespace-pre-line leading-relaxed text-foreground/90">{event.description}</p>
 
       <aside className="border-l-2 border-primary/60 pl-4 text-sm text-muted-foreground">
-        Look after your crew. Arrive together, keep your phone charged, drink water,
-        and leave together or tell someone when you go. If anyone makes you
+        Look after yourself and each other. Tell a friend where you are, keep your
+        phone charged, drink water, and plan your ride home. If anyone makes you
         uncomfortable, tell venue staff straight away.
       </aside>
 
-      <section className="space-y-4 rounded-md border bg-card p-5">
+      <section className="space-y-4 rounded-md border bg-card p-5" aria-live="polite">
         <FormError message={param(sp, "error")} />
-        {rsvpMsg === "going" && <Notice message="You're in the crew. See you at the meet-up." />}
-        {rsvpMsg === "waitlist" && (
-          <Notice message="You're on the waitlist. If a spot opens up that keeps the crew balanced, it's yours." />
-        )}
-
-        {sparkOpen ? (
-          <div className="space-y-3">
-            <p>
-              Sparks are open until {formatWhen(sparkWindow(event.endsAt).closes)}.
-            </p>
-            <Button asChild className="bg-spark text-spark-foreground hover:bg-spark/90">
-              <Link href={`/events/${event.id}/spark`}>Choose who you clicked with</Link>
-            </Button>
-          </div>
-        ) : !upcoming ? (
-          <p className="text-muted-foreground">
-            {mine?.attended === true
-              ? "The spark window for this event has closed."
-              : active && mine.attended === null
-                ? "Sparks open once the host checks the crew in."
-                : "This rave has finished."}
-          </p>
-        ) : event.status !== "PUBLISHED" ? null : active ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p>{mine.status === "GOING" ? "You're in the crew." : "You're on the waitlist."}</p>
-            <form action={cancelRsvpAction}>
-              <input type="hidden" name="eventId" value={event.id} />
-              <Button variant="outline">Give up my spot</Button>
-            </form>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-muted-foreground">
-              {left > 0 ? `${left} of ${event.capacity} spots left in the crew.` : "This crew is full."}
-              {" "}Crews are kept balanced, so you may be waitlisted. Buy your own ticket for the rave.
-            </p>
-            <form action={rsvpAction}>
-              <input type="hidden" name="eventId" value={event.id} />
-              <Button>{left > 0 ? "Join the crew" : "Join the waitlist"}</Button>
-            </form>
-          </div>
-        )}
+        {done === "going" && <Notice message="You're going. Tap I'm here when you arrive so you can spark people after." />}
+        <NightAction
+          eventId={event.id}
+          status={event.status}
+          finished={finished}
+          going={going}
+          checkedIn={!!sparks}
+          checkInOpen={checkInOpen}
+          endsAt={event.endsAt}
+          goingCount={event._count.rsvps}
+          sparks={sparks}
+          canBuyTime={!!sparks && canBuyExtraTime(event.startsAt, event.endsAt, now)}
+        />
       </section>
     </article>
+  );
+}
+
+const sparkButton = "bg-spark text-spark-foreground hover:bg-spark/90";
+
+function NightAction(p: {
+  eventId: string;
+  status: string;
+  finished: boolean;
+  going: boolean;
+  checkedIn: boolean;
+  checkInOpen: boolean;
+  endsAt: Date;
+  goingCount: number;
+  sparks: Awaited<ReturnType<typeof sparkStatus>> | null;
+  canBuyTime: boolean;
+}) {
+  const hidden = <input type="hidden" name="eventId" value={p.eventId} />;
+  if (p.status === "CANCELLED") return null;
+
+  if (p.finished) {
+    if (!p.sparks) return <p className="text-muted-foreground">This night has finished.</p>;
+    if (p.sparks.open) {
+      return (
+        <div className="space-y-3">
+          <p>
+            Sparks are open until {formatWhen(p.sparks.window.closes)}.{" "}
+            <span className="text-muted-foreground">
+              {p.sparks.unlimited ? "You're unlimited." : `${p.sparks.left} of ${FREE_SPARKS_PER_NIGHT} free sparks left.`}
+            </span>
+          </p>
+          <Button asChild className={sparkButton}>
+            <Link href={`/events/${p.eventId}/spark`}>Choose who you clicked with</Link>
+          </Button>
+        </div>
+      );
+    }
+    return (
+      <div className="space-y-3">
+        <p className="text-muted-foreground">Your spark window for this night has closed.</p>
+        {p.canBuyTime && (
+          <form action={startCheckoutAction}>
+            <input type="hidden" name="kind" value="EXTRA_TIME" />
+            {hidden}
+            <Button variant="outline">Reopen for 24 hours, {formatPrice(PRICES.EXTRA_TIME.cents)}</Button>
+          </form>
+        )}
+      </div>
+    );
+  }
+
+  if (p.status !== "PUBLISHED") return null;
+
+  if (p.checkedIn) {
+    return (
+      <p>
+        You&apos;re checked in. Sparks open when the night ends, {formatWhen(p.endsAt)}.
+      </p>
+    );
+  }
+
+  const who = p.goingCount === 1 ? "1 single going" : `${p.goingCount} singles going`;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-muted-foreground">
+        {p.checkInOpen
+          ? "Here now? Check in so you can spark people you meet tonight."
+          : p.going
+            ? `You're going. ${who}. Check in opens an hour before doors.`
+            : `${who}. Buy your own ticket, then say you're going.`}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {p.checkInOpen && (
+          <form action={checkInAction}>
+            {hidden}
+            <Button>I&apos;m here</Button>
+          </form>
+        )}
+        {!p.going && !p.checkInOpen && (
+          <form action={goingAction}>
+            {hidden}
+            <Button>I&apos;m going</Button>
+          </form>
+        )}
+        {p.going && (
+          <form action={cancelGoingAction}>
+            {hidden}
+            <Button variant="outline">Not going anymore</Button>
+          </form>
+        )}
+      </div>
+    </div>
   );
 }
