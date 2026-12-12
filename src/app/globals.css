@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. Evening members' club: a bottle-green lounge, ivory text,
+  brass details, and one rose colour reserved for sparks.
+*/
+:root {
+  color-scheme: dark;
+  --radius: 0.5rem;
+  --background: #10251d; /* bottle-green lounge */
+  --foreground: #efe8d8; /* ivory */
+  --card: #173226;
+  --card-foreground: #efe8d8;
+  --primary: #c9a35b; /* brass */
+  --primary-foreground: #10251d;
+  --secondary: #21402f;
+  --secondary-foreground: #efe8d8;
+  --muted: #21402f;
+  --muted-foreground: #a9b5a6;
+  --accent: #21402f;
+  --accent-foreground: #efe8d8;
+  --destructive: #f08a7e;
+  --border: #2d4d3c;
+  --input: #3a5c49;
+  --ring: #c9a35b;
+  --spark: #e07a8b; /* rose: used only for sparks */
+  --spark-foreground: #10251d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-spark: var(--spark);
+  --color-spark-foreground: var(--spark-foreground);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display font-medium tracking-tight;
+  }
+}
+
+/* The guest-list invitation: the one memorable element. A brass double
+   rule framing the event, with the date set like an engraved card. */
+.invite {
+  @apply relative block rounded-md bg-card p-1.5 transition-colors;
+  border: 1px solid color-mix(in oklab, var(--primary) 55%, transparent);
+}
+.invite-inner {
+  @apply grid grid-cols-[5rem_1fr] gap-5 rounded-sm p-5;
+  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
+}
+.invite:hover {
+  border-color: var(--primary);
+}
+.invite-date {
+  @apply flex flex-col items-center justify-center border-r pr-5 text-primary;
+  border-color: color-mix(in oklab, var(--primary) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

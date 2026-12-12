@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  WOMAN
+  MAN
+  NONBINARY
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum RsvpStatus {
+  GOING
+  WAITLIST
+  CANCELLED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+}
+
+model User {
+  id           String             @id @default(cuid())
+  email        String             @unique
+  passwordHash String
+  name         String
+  birthdate    DateTime
+  gender       Gender
+  seeking      Gender[]
+  bio          String             @default("")
+  city         String
+  photoUrl     String?
+  role         Role               @default(USER)
+  verification VerificationStatus @default(UNVERIFIED)
+  attended     Int                @default(0)
+  noShows      Int                @default(0)
+  createdAt    DateTime           @default(now())
+
+  sessions      Session[]
+  rsvps         Rsvp[]
+  sparksSent    Spark[]   @relation("SparkFrom")
+  sparksGot     Spark[]   @relation("SparkTo")
+  matchesA      Match[]   @relation("MatchA")
+  matchesB      Match[]   @relation("MatchB")
+  messages      Message[]
+  blocksMade    Block[]   @relation("Blocker")
+  blocksGot     Block[]   @relation("Blocked")
+  reportsMade   Report[]  @relation("Reporter")
+  reportsGot    Report[]  @relation("Reported")
+  eventsCreated Event[]
+}
+
+model Session {
+  id        String   @id // sha256 of the cookie token
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model AuthAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model Event {
+  id          String      @id @default(cuid())
+  title       String
+  description String
+  category    String
+  venue       String
+  address     String
+  city        String
+  startsAt    DateTime
+  endsAt      DateTime
+  capacity    Int
+  priceCents  Int         @default(0)
+  status      EventStatus @default(DRAFT)
+  createdById String
+  createdBy   User        @relation(fields: [createdById], references: [id])
+  createdAt   DateTime    @default(now())
+
+  rsvps  Rsvp[]
+  sparks Spark[]
+  matches Match[]
+
+  @@index([city, startsAt])
+}
+
+model Rsvp {
+  id        String     @id @default(cuid())
+  eventId   String
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    RsvpStatus
+  attended  Boolean? // null = not checked in yet
+  createdAt DateTime   @default(now())
+
+  @@unique([eventId, userId])
+}
+
+model Spark {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  fromId    String
+  from      User     @relation("SparkFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId      String
+  to        User     @relation("SparkTo", fields: [toId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, fromId, toId])
+  @@index([toId])
+}
+
+model Match {
+  id        String    @id @default(cuid())
+  // userAId < userBId so each pair has one row
+  userAId   String
+  userA     User      @relation("MatchA", fields: [userAId], references: [id], onDelete: Cascade)
+  userBId   String
+  userB     User      @relation("MatchB", fields: [userBId], references: [id], onDelete: Cascade)
+  eventId   String
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  messages  Message[]
+
+  @@unique([userAId, userBId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([matchId, createdAt])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String
+  reporter   User         @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedId String
+  reported   User         @relation("Reported", fields: [reportedId], references: [id], onDelete: Cascade)
+  reason     String
+  details    String       @default("")
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+}

@@ -10,15 +10,15 @@ A common setup that's easy to deploy later (e.g. Vercel + a managed Postgres).
 
 ## Features (first version)
 
-- [ ] Sign-up and login
-- [ ] Profiles (photos, bio, who you're looking for)
-- [ ] Event list and map of nearby events
-- [ ] RSVP (with capacity and balance limits)
-- [ ] Private "sparks" for 24 hours after an event
-- [ ] Chat that opens only on a mutual spark
-- [ ] Block and report
-- [ ] Admin dashboard to create and run events
-- [ ] Reliability score (attendance / no-shows)
+- [x] Sign-up and login
+- [x] Profiles (photos, bio, who you're looking for)
+- [x] Event list of nearby events (map view later)
+- [x] RSVP (with capacity and balance limits)
+- [x] Private "sparks" for 24 hours after an event
+- [x] Chat that opens only on a mutual spark
+- [x] Block and report
+- [x] Admin dashboard to create and run events
+- [x] Reliability score (attendance / no-shows)
 
 ## Safety and privacy
 
@@ -27,7 +27,7 @@ A common setup that's easy to deploy later (e.g. Vercel + a managed Postgres).
 - Sparks are never revealed unless mutual
 - Block hides users from each other everywhere, including shared events
 - Report flow goes to the admin dashboard
-- Selfie/ID verification needs a paid third-party provider; stubbed for now behind an interface so a real provider can be plugged in later
+- Selfie/ID verification needs a paid third-party provider; stubbed for now: members submit, a host approves in the dashboard. A real provider plugs in at `src/lib/verification.ts`
 
 ## Repo hygiene
 
