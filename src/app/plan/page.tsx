@@ -2,7 +2,7 @@ import { FormError, Notice } from "@/components/FormError";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { paymentProvider } from "@/lib/billing";
-import { formatPrice, formatWhen } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
 import { param, type SearchParams } from "@/lib/forms";
 import {
   EXTRA_TIME_HOURS,
@@ -63,7 +63,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
           {unlimited ? (
             <div className="space-y-3 text-sm">
               <p>
-                You&apos;re unlimited until {formatWhen(user.unlimitedUntil!)}
+                You&apos;re unlimited until {formatDate(user.unlimitedUntil!)}
                 {subscribed ? ", then it renews." : "."}
               </p>
               {subscribed ? (

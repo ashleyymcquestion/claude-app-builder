@@ -89,7 +89,7 @@ export default async function EventPage({
           ) : (
             <p className="mt-1 text-muted-foreground">
               {going
-                ? `Drops to everyone going ${formatWhen(dropsAt)}.`
+                ? `Drops to everyone going ${formatWhen(dropsAt, event.timeZone)}.`
                 : "Say you're going to get the meet spot, where singles going tonight meet before doors."}
             </p>
           )}
@@ -99,7 +99,7 @@ export default async function EventPage({
       <dl className="grid gap-4 border-y py-5 sm:grid-cols-3">
         <div>
           <dt className="text-xs text-muted-foreground">Doors</dt>
-          <dd>{formatWhen(event.startsAt)}</dd>
+          <dd>{formatWhen(event.startsAt, event.timeZone)}</dd>
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Where</dt>
@@ -109,7 +109,7 @@ export default async function EventPage({
           ) : (
             <dd className="text-sm text-muted-foreground">
               Secret location in {event.city}.{" "}
-              {going ? `Address drops ${formatWhen(dropsAt)}.` : "The address drops to everyone going 24 hours before."}
+              {going ? `Address drops ${formatWhen(dropsAt, event.timeZone)}.` : "The address drops to everyone going 24 hours before."}
             </dd>
           )}
         </div>
@@ -138,6 +138,7 @@ export default async function EventPage({
           checkedIn={!!sparks}
           checkInOpen={checkInOpen}
           endsAt={event.endsAt}
+          timeZone={event.timeZone}
           goingCount={event._count.rsvps}
           sparks={sparks}
           canBuyTime={!!sparks && canBuyExtraTime(event.startsAt, event.endsAt, now)}
@@ -157,6 +158,7 @@ function NightAction(p: {
   checkedIn: boolean;
   checkInOpen: boolean;
   endsAt: Date;
+  timeZone: string;
   goingCount: number;
   sparks: Awaited<ReturnType<typeof sparkStatus>> | null;
   canBuyTime: boolean;
@@ -170,7 +172,7 @@ function NightAction(p: {
       return (
         <div className="space-y-3">
           <p>
-            Sparks are open until {formatWhen(p.sparks.window.closes)}.{" "}
+            Sparks are open until {formatWhen(p.sparks.window.closes, p.timeZone)}.{" "}
             <span className="text-muted-foreground">
               {p.sparks.unlimited ? "You're unlimited." : `${p.sparks.left} of ${FREE_SPARKS_PER_NIGHT} free sparks left.`}
             </span>
@@ -200,7 +202,7 @@ function NightAction(p: {
   if (p.checkedIn) {
     return (
       <p>
-        You&apos;re checked in. Sparks open when the night ends, {formatWhen(p.endsAt)}.
+        You&apos;re checked in. Sparks open when the night ends, {formatWhen(p.endsAt, p.timeZone)}.
       </p>
     );
   }

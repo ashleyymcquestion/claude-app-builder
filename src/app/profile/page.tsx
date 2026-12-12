@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { requireUser } from "@/lib/auth";
 import { param, type SearchParams } from "@/lib/forms";
 import Link from "next/link";
-import { formatWhen } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { age, FREE_SPARKS_PER_NIGHT, GENDER_LABEL, hasUnlimited } from "@/lib/rules";
 import { startVerification, updateProfile } from "./actions";
 
@@ -103,7 +103,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
             <CardContent className="space-y-3 text-sm">
               {unlimited ? (
                 <p>
-                  <span className="text-spark">Unlimited</span> until {formatWhen(user.unlimitedUntil!)}.
+                  <span className="text-spark">Unlimited</span> until {formatDate(user.unlimitedUntil!)}.
                 </p>
               ) : (
                 <p className="text-muted-foreground">

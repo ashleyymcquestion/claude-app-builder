@@ -4,7 +4,7 @@
 
 ## The idea
 
-A dating app built around nightlife: underground raves, warehouse parties and Hollywood club nights. Instead of swiping, you see which verified singles are going to the same night. Singles can meet at the night's meet spot before doors, check in when they arrive, and afterward privately spark anyone they clicked with.
+A dating app built around nightlife: underground raves, warehouse parties and club nights in cities worldwide. Instead of swiping, you see which verified singles are going to the same night. Singles can meet at the night's meet spot before doors, check in when they arrive, and afterward privately spark anyone they clicked with.
 
 ## Why now
 
@@ -15,7 +15,7 @@ A dating app built around nightlife: underground raves, warehouse parties and Ho
 ## How it works
 
 1. **Verify.** A selfie check, so everyone you meet is a real person.
-2. **Pick a night.** Underground raves, warehouse parties, Hollywood club nights. Tap "I'm going" and see how many singles are going.
+2. **Pick a night.** Underground raves, warehouse parties, club nights, filtered to your city. Tap "I'm going" and see how many singles are going.
 3. **Meet and check in.** Singles going can meet at the meet spot before doors. Tap "I'm here" on arrival. For secret-location raves, the address and meet spot drop to people going 24 hours before.
 4. **Spark.** After the last set, spark up to 3 people you clicked with (unlimited on the paid plan). If two people spark each other, a chat opens. If not, nobody finds out.
 

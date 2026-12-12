@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { formatWhen } from "@/lib/format";
+import { formatDate, formatWhen } from "@/lib/format";
 import { age, GENDER_LABEL } from "@/lib/rules";
 import { resolveReport, setVerification } from "./actions";
 
@@ -59,7 +59,7 @@ export default async function AdminPage() {
                         </Link>
                         <div className="text-muted-foreground">{e.venue}, {e.city}</div>
                       </td>
-                      <td className="px-4 py-3">{formatWhen(e.startsAt)}</td>
+                      <td className="px-4 py-3">{formatWhen(e.startsAt, e.timeZone)}</td>
                       <td className="px-4 py-3">
                         {e.rsvps.length}
                         {here > 0 && <span className="text-muted-foreground"> ({here} checked in)</span>}
@@ -119,7 +119,7 @@ export default async function AdminPage() {
                   <span className="font-medium">{r.reporter.name}</span> reported{" "}
                   <span className="font-medium">{r.reported.name}</span> ({r.reported.email}) for{" "}
                   <span className="text-destructive">{r.reason}</span>
-                  <span className="text-muted-foreground"> · {formatWhen(r.createdAt)}</span>
+                  <span className="text-muted-foreground"> · {formatDate(r.createdAt)}</span>
                 </p>
                 {r.details && <p className="whitespace-pre-line text-muted-foreground">{r.details}</p>}
                 <form action={resolveReport}>

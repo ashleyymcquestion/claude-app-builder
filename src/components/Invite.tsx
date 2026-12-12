@@ -7,7 +7,9 @@ export function Invite({
   title,
   category,
   venue,
+  city,
   startsAt,
+  timeZone,
   priceCents,
   secret = false,
   footer,
@@ -16,25 +18,30 @@ export function Invite({
   title: string;
   category: string;
   venue: string;
+  city: string;
   startsAt: Date;
+  timeZone: string;
   priceCents: number;
   secret?: boolean;
   footer?: React.ReactNode;
 }) {
-  const weekday = startsAt.toLocaleDateString("en-US", { weekday: "long" });
-  const month = startsAt.toLocaleDateString("en-US", { month: "long" });
-  const time = startsAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  // Always the night's own local time, wherever the member is.
+  const local = (o: Intl.DateTimeFormatOptions) => startsAt.toLocaleString("en-US", { timeZone, ...o });
+  const weekday = local({ weekday: "long" });
+  const month = local({ month: "long" });
+  const day = local({ day: "numeric" });
+  const time = local({ hour: "numeric", minute: "2-digit" });
   return (
     <Link href={href} className="invite focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
       <div className="invite-inner">
         <div className="invite-date">
           <span className="text-xs">{weekday}</span>
-          <span className="font-display text-4xl leading-none">{startsAt.getDate()}</span>
+          <span className="font-display text-4xl leading-none">{day}</span>
           <span className="text-xs">{month}</span>
         </div>
         <div className="min-w-0 space-y-1">
           <p className="text-xs text-muted-foreground">
-            {category}
+            {city} · {category}
             {secret && <span className="text-spark"> · Secret location</span>}
           </p>
           <p className="font-display text-2xl leading-tight">{title}</p>

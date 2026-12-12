@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { clearCheckIn } from "@/lib/events";
 import { fail, firstIssue } from "@/lib/forms";
+import { isValidTimeZone, parseLocalInput } from "@/lib/time";
 
 const id = z.string().min(1).max(50);
 
@@ -20,11 +21,25 @@ const eventSchema = z
     meetup: z.string().trim().max(200),
     secretLocation: z.preprocess((v) => v === "on", z.boolean()),
     city: z.string().trim().min(2, "Add the city.").max(60),
-    startsAt: z.coerce.date({ message: "Add a start time." }),
-    endsAt: z.coerce.date({ message: "Add an end time." }),
+    timeZone: z.string().refine(isValidTimeZone, "Pick the city's time zone."),
+    startsAt: z.string().min(1, "Add the doors time."),
+    endsAt: z.string().min(1, "Add an end time."),
     price: z.coerce.number().min(0, "Price can't be negative.").max(500),
   })
-  .refine((e) => e.endsAt > e.startsAt, { message: "The end time must be after doors open." });
+  .transform((e, ctx) => {
+    // The host types local times; store the real moment in that city.
+    const startsAt = parseLocalInput(e.startsAt, e.timeZone);
+    const endsAt = parseLocalInput(e.endsAt, e.timeZone);
+    if (!startsAt || !endsAt) {
+      ctx.addIssue({ code: "custom", message: "Check the doors and end times." });
+      return z.NEVER;
+    }
+    if (endsAt <= startsAt) {
+      ctx.addIssue({ code: "custom", message: "The end time must be after doors open." });
+      return z.NEVER;
+    }
+    return { ...e, startsAt, endsAt };
+  });
 
 function parseEvent(formData: FormData, back: string) {
   const parsed = eventSchema.safeParse(Object.fromEntries(formData));

@@ -4,7 +4,10 @@ Nightlife dating app ("spark"). Singles say they're going to an underground
 rave or club night, can meet at the night's meet spot before doors, check
 themselves in ("I'm here"), then privately spark each other afterward. A chat
 opens only when both people spark. No swiping, no browsing feed of profiles.
-(Code still calls a night an `Event`.)
+(Code still calls a night an `Event`.) Worldwide: each night has a `city` and
+an IANA `timeZone`; show its times with `formatWhen(date, event.timeZone)` and
+read host input with `parseLocalInput` (`src/lib/time.ts`), never the server's
+zone.
 
 Money: free members get 3 sparks a night and 24 hours to send them. $1.99 buys
 24 more hours on one night. Unlimited is $9.99 a month: unlimited sparks and a

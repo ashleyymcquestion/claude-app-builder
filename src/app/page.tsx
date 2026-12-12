@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 const steps = [
   ["Get verified", "A quick selfie check, so everyone you meet is a real person."],
-  ["Pick a night", "Underground raves, warehouse parties, Hollywood club nights. See how many singles are going, get your ticket, tap I'm going."],
+  ["Pick a night", "Underground raves, warehouse parties and club nights, from LA to Berlin to Tokyo. Pick your city, see how many singles are going, get your ticket, tap I'm going."],
   ["Check in when you get there", "Meet other singles at the meet spot before doors, then tap I'm here. For secret raves, the address and meet spot drop 24 hours before."],
   ["Spark after the last set", "Spark up to 3 people you clicked with. If they spark you too, a chat opens. If not, nobody ever knows."],
 ];

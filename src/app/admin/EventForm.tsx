@@ -2,14 +2,9 @@ import type { Event } from "@prisma/client";
 import { Field } from "@/components/Field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-
-/** Format a date for a datetime-local input, in the server's time zone. */
-function toInput(d?: Date) {
-  if (!d) return undefined;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+import { TIME_ZONES, toLocalInput } from "@/lib/time";
 
 export function EventForm({
   action,
@@ -20,6 +15,9 @@ export function EventForm({
   event?: Event;
   submitLabel: string;
 }) {
+  const zone = event?.timeZone ?? "America/Los_Angeles";
+  // Keep a night's zone selectable even if it isn't one of the common ones.
+  const zones = TIME_ZONES.some((z) => z.zone === zone) ? TIME_ZONES : [{ zone, label: zone }, ...TIME_ZONES];
   return (
     <form action={action} className="grid gap-5 rounded-md border bg-card p-5">
       {event && <input type="hidden" name="eventId" value={event.id} />}
@@ -41,8 +39,17 @@ export function EventForm({
         <Field id="address" label="Address">
           <Input id="address" name="address" required maxLength={200} defaultValue={event?.address} />
         </Field>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field id="city" label="City">
-          <Input id="city" name="city" required maxLength={60} defaultValue={event?.city} />
+          <Input id="city" name="city" required maxLength={60} defaultValue={event?.city} placeholder="Berlin" />
+        </Field>
+        <Field id="timeZone" label="Time zone" hint="Doors and end times below are local time here.">
+          <NativeSelect id="timeZone" name="timeZone" required defaultValue={zone} className="w-full">
+            {zones.map((z) => (
+              <option key={z.zone} value={z.zone}>{z.label} ({z.zone})</option>
+            ))}
+          </NativeSelect>
         </Field>
       </div>
       <Field id="meetup" label="Singles meet spot" hint="Where and when singles going meet before doors, so nobody walks in alone. Only people going see it.">
@@ -64,10 +71,10 @@ export function EventForm({
       </label>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field id="startsAt" label="Doors">
-          <Input id="startsAt" name="startsAt" type="datetime-local" required defaultValue={toInput(event?.startsAt)} />
+          <Input id="startsAt" name="startsAt" type="datetime-local" required defaultValue={event && toLocalInput(event.startsAt, zone)} />
         </Field>
         <Field id="endsAt" label="Ends" hint="Sparks open at this time.">
-          <Input id="endsAt" name="endsAt" type="datetime-local" required defaultValue={toInput(event?.endsAt)} />
+          <Input id="endsAt" name="endsAt" type="datetime-local" required defaultValue={event && toLocalInput(event.endsAt, zone)} />
         </Field>
         <Field id="price" label="Ticket ($)" hint="0 for free entry">
           <Input id="price" name="price" type="number" min={0} max={500} step="0.01" required defaultValue={event ? event.priceCents / 100 : 0} />

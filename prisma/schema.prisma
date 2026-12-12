@@ -112,6 +112,9 @@ model Event {
   /// Underground raves: address and meet spot drop to people going 24h before doors
   secretLocation Boolean  @default(false)
   city        String
+  /// IANA time zone of the city, e.g. "Europe/Berlin". All of the night's
+  /// times are shown in it.
+  timeZone    String      @default("America/Los_Angeles")
   startsAt    DateTime
   endsAt      DateTime
   priceCents  Int         @default(0)

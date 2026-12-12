@@ -84,7 +84,7 @@ export default async function AdminEventPage({
                   <span className="font-medium">{r.user.name}</span>, {age(r.user.birthdate)}, {GENDER_LABEL[r.user.gender]}
                 </span>
                 <span className="text-muted-foreground">
-                  {r.checkedInAt ? `Checked in ${formatWhen(r.checkedInAt)}` : "Not checked in"}
+                  {r.checkedInAt ? `Checked in ${formatWhen(r.checkedInAt, event.timeZone)}` : "Not checked in"}
                 </span>
                 {r.checkedInAt && (
                   <form action={undoCheckIn}>

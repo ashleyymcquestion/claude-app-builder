@@ -47,8 +47,8 @@ export default async function SparkPage({
         <p className="text-muted-foreground">
           {status.checkedIn
             ? event.endsAt > new Date()
-              ? `Sparks open when the night ends, ${formatWhen(event.endsAt)}.`
-              : `Your window closed ${formatWhen(status.window.closes)}. Missed someone? You can reopen it.`
+              ? `Sparks open when the night ends, ${formatWhen(event.endsAt, event.timeZone)}.`
+              : `Your window closed ${formatWhen(status.window.closes, event.timeZone)}. Missed someone? You can reopen it.`
             : "You can spark people after a night you checked in to."}
         </p>
         <div className="flex flex-wrap gap-3">
@@ -93,7 +93,7 @@ export default async function SparkPage({
           <span className="font-display text-2xl text-spark">
             {status.unlimited ? "Unlimited" : `${status.left} of ${FREE_SPARKS_PER_NIGHT}`}
           </span>{" "}
-          {status.unlimited ? "sparks" : "free sparks left"} · open until {formatWhen(status.window.closes)}
+          {status.unlimited ? "sparks" : "free sparks left"} · open until {formatWhen(status.window.closes, event.timeZone)}
         </p>
         <div className="flex flex-wrap gap-2">
           {buyTime}

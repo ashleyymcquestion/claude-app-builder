@@ -10,15 +10,26 @@ import { canCheckIn, hasUnlimited, isSparkWindowOpen, sparkWindow, UNLIMITED_WIN
 export default async function EventsPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser();
   const sp = await searchParams;
-  const city = (param(sp, "city") ?? user.city).trim();
   const now = new Date();
+  const live = { status: "PUBLISHED" as const, endsAt: { gt: now } };
+
+  // Every city with nights coming up, busiest first.
+  const cities = (
+    await prisma.event.groupBy({ by: ["city"], where: live, _count: { _all: true } })
+  ).sort((a, b) => b._count._all - a._count._all || a.city.localeCompare(b.city));
+  const total = cities.reduce((n, c) => n + c._count._all, 0);
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+  // ?city= picks a city ("" means everywhere). With no choice yet, start in
+  // the member's own city if it has nights, otherwise show the whole world.
+  const asked = param(sp, "city");
+  const city = (asked ?? (cities.some((c) => same(c.city, user.city)) ? user.city : "")).trim();
 
   const recent = new Date(now.getTime() - UNLIMITED_WINDOW_HOURS * 3600_000);
   const [events, mine, extraTime] = await Promise.all([
     prisma.event.findMany({
       where: {
-        status: "PUBLISHED",
-        endsAt: { gt: now },
+        ...live,
         ...(city ? { city: { equals: city, mode: "insensitive" } } : {}),
       },
       omit: { address: true, meetup: true },
@@ -57,7 +68,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
                   title={event.title}
                   category={event.category}
                   venue={event.venue}
+                  city={event.city}
                   startsAt={event.startsAt}
+                  timeZone={event.timeZone}
                   priceCents={event.priceCents}
                   secret={event.secretLocation}
                   footer={
@@ -84,20 +97,32 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-4xl">{city ? `Raves and club nights in ${city}` : "Raves and club nights everywhere"}</h2>
+          <h2 className="text-4xl">{city ? `Raves and club nights in ${city}` : "Raves and club nights around the world"}</h2>
           <form className="flex gap-2" role="search">
             <label htmlFor="city" className="sr-only">City</label>
-            <Input id="city" name="city" defaultValue={city} placeholder="Any city" className="w-40" />
+            <Input id="city" name="city" defaultValue={city} placeholder="Search a city" className="w-44" />
             <Button variant="outline">Search</Button>
           </form>
         </div>
+        <nav aria-label="Cities" className="flex flex-wrap gap-2">
+          <CityLink href="/events?city=" active={!city} label="All cities" count={total} />
+          {cities.map((c) => (
+            <CityLink
+              key={c.city}
+              href={`/events?city=${encodeURIComponent(c.city)}`}
+              active={same(c.city, city)}
+              label={c.city}
+              count={c._count._all}
+            />
+          ))}
+        </nav>
         {events.length === 0 ? (
           <div className="rounded-md border border-dashed p-8 text-center text-muted-foreground">
             <p>No raves or club nights {city ? `in ${city}` : ""} yet. New ones are added every week.</p>
             {city && (
               <p className="mt-2">
                 <Link href="/events?city=" className="text-primary underline-offset-4 hover:underline">
-                  See raves in every city
+                  See nights in every city
                 </Link>
               </p>
             )}
@@ -113,7 +138,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
                   title={e.title}
                   category={e.category}
                   venue={e.venue}
+                  city={e.city}
                   startsAt={e.startsAt}
+                  timeZone={e.timeZone}
                   priceCents={e.priceCents}
                   secret={e.secretLocation}
                   footer={
@@ -132,5 +159,23 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
         )}
       </section>
     </div>
+  );
+}
+
+function CityLink({ href, active, label, count }: { href: string; active: boolean; label: string; count: number }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={
+        "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors " +
+        (active
+          ? "border-primary bg-primary/15 text-foreground"
+          : "text-muted-foreground hover:border-primary/60 hover:text-foreground")
+      }
+    >
+      {label}
+      <span className="text-xs text-muted-foreground">{count}</span>
+    </Link>
   );
 }
