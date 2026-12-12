@@ -20,7 +20,7 @@ export default async function SparkPage({
   const me = await requireUser();
   const { id } = await params;
   const sp = await searchParams;
-  const event = await prisma.event.findUnique({ where: { id } });
+  const event = await prisma.event.findUnique({ where: { id }, omit: { address: true, meetup: true } });
   if (!event) notFound();
 
   const myRsvp = await prisma.rsvp.findUnique({ where: { eventId_userId: { eventId: id, userId: me.id } } });
@@ -31,9 +31,9 @@ export default async function SparkPage({
       <div className="mx-auto max-w-xl space-y-4">
         <h1 className="text-3xl">Sparks aren&apos;t open</h1>
         <p className="text-muted-foreground">
-          You can spark people for 24 hours after an event you were checked in at.
+          You can spark people for 24 hours after a rave where the host checked you in.
         </p>
-        <Button asChild variant="outline"><Link href="/events">Back to events</Link></Button>
+        <Button asChild variant="outline"><Link href="/events">Back to raves</Link></Button>
       </div>
     );
   }
@@ -64,7 +64,7 @@ export default async function SparkPage({
       <FormError message={param(sp, "error")} />
       {people.length === 0 ? (
         <p className="rounded-md border border-dashed p-8 text-center text-muted-foreground">
-          No one at this event matches who you&apos;re looking for.
+          No one in this crew matches who you&apos;re looking for.
         </p>
       ) : (
         <ul className="grid gap-3">

@@ -12,18 +12,20 @@ const id = z.string().min(1).max(50);
 
 const eventSchema = z
   .object({
-    title: z.string().trim().min(3, "Give the event a title.").max(100),
-    category: z.string().trim().min(2, "Add a category, like Run club or Supper club.").max(40),
+    title: z.string().trim().min(3, "Give the rave a title, like the artist or night.").max(100),
+    category: z.string().trim().min(2, "Add a genre, like Techno or Indie rock.").max(40),
     description: z.string().trim().min(10, "Add a short description.").max(3000),
     venue: z.string().trim().min(2, "Add the venue name.").max(100),
     address: z.string().trim().min(2, "Add the address.").max(200),
+    meetup: z.string().trim().max(200),
+    secretLocation: z.preprocess((v) => v === "on", z.boolean()),
     city: z.string().trim().min(2, "Add the city.").max(60),
     startsAt: z.coerce.date({ message: "Add a start time." }),
     endsAt: z.coerce.date({ message: "Add an end time." }),
-    capacity: z.coerce.number().int().min(4, "Events need at least 4 places.").max(40, "Keep events to 40 places or fewer."),
+    capacity: z.coerce.number().int().min(4, "Crews need at least 4 spots.").max(40, "Keep crews to 40 spots or fewer."),
     price: z.coerce.number().min(0, "Price can't be negative.").max(500),
   })
-  .refine((e) => e.endsAt > e.startsAt, { message: "The end time must be after the start time." });
+  .refine((e) => e.endsAt > e.startsAt, { message: "The end time must be after doors open." });
 
 function parseEvent(formData: FormData, back: string) {
   const parsed = eventSchema.safeParse(Object.fromEntries(formData));

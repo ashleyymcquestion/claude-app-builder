@@ -98,6 +98,10 @@ model Event {
   category    String
   venue       String
   address     String
+  /// Where and when the crew meets before doors, e.g. "Bar Lumen, 8:30 pm"
+  meetup      String      @default("")
+  /// Underground raves: address and meet spot drop to the crew 24h before doors
+  secretLocation Boolean  @default(false)
   city        String
   startsAt    DateTime
   endsAt      DateTime

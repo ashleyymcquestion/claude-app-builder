@@ -14,7 +14,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Sear
       include: {
         userA: true,
         userB: true,
-        event: true,
+        event: { omit: { address: true, meetup: true } },
         messages: { orderBy: { createdAt: "desc" }, take: 1 },
       },
       orderBy: { createdAt: "desc" },
@@ -34,10 +34,10 @@ export default async function MatchesPage({ searchParams }: { searchParams: Sear
       )}
       {visible.length === 0 ? (
         <div className="rounded-md border border-dashed p-8 text-center text-muted-foreground">
-          <p>No matches yet. They appear here when you and someone you met spark each other.</p>
+          <p>No matches yet. They appear here when you and someone from your crew spark each other.</p>
           <p className="mt-2">
             <Link href="/events" className="text-primary underline-offset-4 hover:underline">
-              Find an event
+              Find a rave
             </Link>
           </p>
         </div>

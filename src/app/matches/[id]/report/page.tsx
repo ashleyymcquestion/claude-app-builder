@@ -10,7 +10,7 @@ import { prisma } from "@/lib/db";
 import { param, type SearchParams } from "@/lib/forms";
 import { reportUser } from "../../actions";
 
-const REASONS = ["Harassment", "Fake profile", "Unsafe behaviour at an event", "Spam or scam", "Other"];
+const REASONS = ["Harassment", "Fake profile", "Unsafe behaviour at a rave", "Spam or scam", "Other"];
 
 export default async function ReportPage({
   params,

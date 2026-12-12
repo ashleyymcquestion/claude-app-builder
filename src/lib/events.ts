@@ -32,15 +32,15 @@ export async function rsvp(userId: string, eventId: string): Promise<RsvpResult>
         include: { rsvps: { where: { status: "GOING" }, include: { user: true } } },
       }),
     ]);
-    if (!event || event.status !== "PUBLISHED") return { ok: false, reason: "This event isn't open for RSVPs." };
-    if (event.startsAt <= new Date()) return { ok: false, reason: "This event has already started." };
+    if (!event || event.status !== "PUBLISHED") return { ok: false, reason: "This rave isn't open to join." };
+    if (event.startsAt <= new Date()) return { ok: false, reason: "Doors have already opened for this rave." };
     if (user.verification !== "VERIFIED") {
-      return { ok: false, reason: "Verify your selfie on your profile before you RSVP." };
+      return { ok: false, reason: "Verify your selfie on your profile before you join a crew." };
     }
     if (event.rsvps.some((r) => r.userId === userId)) return { ok: true, status: "GOING" };
     // Don't put people who have blocked each other at the same table.
     if (event.rsvps.some((r) => blocked.has(r.userId))) {
-      return { ok: false, reason: "This event isn't available to you. Try another one." };
+      return { ok: false, reason: "This crew isn't available to you. Try another rave." };
     }
     const status = rsvpDecision({
       capacity: event.capacity,

@@ -47,7 +47,7 @@ export async function blockUser(formData: FormData) {
 }
 
 const reportSchema = z.object({
-  reason: z.enum(["Harassment", "Fake profile", "Unsafe behaviour at an event", "Spam or scam", "Other"], {
+  reason: z.enum(["Harassment", "Fake profile", "Unsafe behaviour at a rave", "Spam or scam", "Other"], {
     message: "Choose a reason.",
   }),
   details: z.string().trim().max(2000),

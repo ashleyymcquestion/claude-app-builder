@@ -1,6 +1,6 @@
-# spark: activity-first dating
+# spark: nights out, not swipes
 
-A dating app where you meet people by doing things together: small, verified, in-person group events, then private mutual "sparks" afterward. No swiping.
+A dating app for raves and club nights. You join a small, verified crew of singles going to an underground rave or a Hollywood club night, meet up before doors, and afterward privately "spark" anyone you clicked with. No swiping.
 
 - [Concept](docs/CONCEPT.md): the idea, why now, and what makes it stand out
 - [MVP plan](docs/MVP_PLAN.md): tech stack, first-version features, and safety
@@ -10,10 +10,11 @@ A dating app where you meet people by doing things together: small, verified, in
 ## What's in it
 
 - **Members:** sign up (18+), profile, selfie verification (reviewed by a host for now), reliability score
-- **Events:** list by city, guest-list RSVP with balanced groups and a waitlist, cancel and auto-promote from the waitlist
-- **Sparks:** for 24 hours after an event, checked-in guests can privately spark each other. A chat opens only if it's mutual.
+- **Raves and club nights:** list by city, join a balanced crew (with a waitlist), cancel and auto-promote from the waitlist
+- **Meet spots and secret locations:** the crew meet spot is only shown to the crew; for secret raves the address and meet spot drop 24 hours before doors
+- **Sparks:** for 24 hours after a night out, checked-in crew members can privately spark each other. A chat opens only if it's mutual.
 - **Chat:** for mutual matches, refreshes every few seconds, with block and report
-- **Host dashboard (`/admin`):** create, publish and cancel events; check guests in or mark no-shows; approve selfies; review reports
+- **Host dashboard (`/admin`):** create, publish and cancel nights (with meet spot and secret-location switch); check the crew in or mark no-shows; approve selfies; review reports
 
 ## Run it locally
 
@@ -41,7 +42,9 @@ You need Node 20+ and Postgres.
 
 Demo accounts (local only) all use the password `sparkdemo123`:
 - `host@spark.test`: the host, with the admin dashboard
-- `maya@spark.test`, `leo@spark.test` and others: members who just attended a wine tasting, so sparks are open
+- `maya@spark.test`, `leo@spark.test` and others: members who were at last night's club night, so sparks are open. Maya is also in two upcoming rave crews: one whose secret location has dropped, one where it hasn't yet.
+
+Demo data is set in Los Angeles. All venues, promoters and DJs in it are made up.
 
 ## Checks
 
@@ -50,9 +53,9 @@ Demo accounts (local only) all use the password `sparkdemo123`:
 
 ## Not built yet
 
-- Map view of events (needs a map provider)
+- Map view (needs a map provider)
 - Real selfie verification (needs a paid provider such as Persona or Veriff; plug it in at `src/lib/verification.ts`)
-- Payments for ticketed events (prices are shown only)
+- Ticket sales (prices are shown only; members buy their own tickets)
 - Photo uploads, email and push notifications
 - Per-city time zones (times use the server's time zone)
 

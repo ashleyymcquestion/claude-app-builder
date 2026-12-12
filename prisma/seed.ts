@@ -1,24 +1,26 @@
 // Demo data for local development. Run with `npm run db:seed`.
 // Every demo account uses the password below. Never run this against production.
+// All venues, promoters and DJs here are made up.
 import { PrismaClient, type Gender } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 const DEMO_PASSWORD = "sparkdemo123";
+const CITY = "Los Angeles";
 
 const hours = (h: number) => new Date(Date.now() + h * 3600_000);
 
 const people: { name: string; gender: Gender; seeking: Gender[]; bio: string }[] = [
-  { name: "Maya", gender: "WOMAN", seeking: ["MAN"], bio: "Trail runner, terrible at pottery, great at picking wine." },
-  { name: "Priya", gender: "WOMAN", seeking: ["MAN", "NONBINARY"], bio: "Architect. Will talk to you about bridges." },
-  { name: "Elena", gender: "WOMAN", seeking: ["MAN"], bio: "Climbing three nights a week and cooking the other four." },
-  { name: "Sam", gender: "NONBINARY", seeking: ["WOMAN", "NONBINARY"], bio: "Jazz records, bad puns, good coffee." },
-  { name: "Jordan", gender: "WOMAN", seeking: ["WOMAN"], bio: "Pickleball convert. Ask me about my serve." },
-  { name: "Leo", gender: "MAN", seeking: ["WOMAN"], bio: "Chef on weekdays, runner on weekends." },
-  { name: "Marcus", gender: "MAN", seeking: ["WOMAN"], bio: "History teacher who still gets excited about maps." },
-  { name: "Daniel", gender: "MAN", seeking: ["WOMAN", "NONBINARY"], bio: "Bouldering, board games, and long breakfasts." },
-  { name: "Theo", gender: "MAN", seeking: ["WOMAN"], bio: "New to the city. Show me your favourite taco spot." },
-  { name: "Alex", gender: "WOMAN", seeking: ["WOMAN"], bio: "Painter. I'll bring the good brushes." },
+  { name: "Maya", gender: "WOMAN", seeking: ["MAN"], bio: "Techno at the front left, near the speaker. Always the last to leave." },
+  { name: "Priya", gender: "WOMAN", seeking: ["MAN", "NONBINARY"], bio: "Architect by day. Jungle and breaks by night." },
+  { name: "Elena", gender: "WOMAN", seeking: ["MAN"], bio: "House music and a good sunrise. Will share my earplugs." },
+  { name: "Sam", gender: "NONBINARY", seeking: ["WOMAN", "NONBINARY"], bio: "Vinyl digger, B2B enthusiast, terrible at small talk until 2am." },
+  { name: "Jordan", gender: "WOMAN", seeking: ["WOMAN"], bio: "Drum and bass forever. Ask me about my first rave." },
+  { name: "Leo", gender: "MAN", seeking: ["WOMAN"], bio: "Chef on weekdays, warehouse parties on weekends." },
+  { name: "Marcus", gender: "MAN", seeking: ["WOMAN"], bio: "Producer. Currently obsessed with 90s acid." },
+  { name: "Daniel", gender: "MAN", seeking: ["WOMAN", "NONBINARY"], bio: "Disco edits and long brunches after." },
+  { name: "Theo", gender: "MAN", seeking: ["WOMAN"], bio: "New to LA. Show me where the good sound systems are." },
+  { name: "Alex", gender: "WOMAN", seeking: ["WOMAN"], bio: "Lighting designer. I notice the lasers more than the DJ." },
 ];
 
 async function main() {
@@ -44,7 +46,7 @@ async function main() {
       birthdate: new Date("1990-05-01"),
       gender: "WOMAN",
       seeking: ["MAN"],
-      city: "Austin",
+      city: CITY,
       role: "ADMIN",
       verification: "VERIFIED",
     },
@@ -58,8 +60,8 @@ async function main() {
           ...p,
           email: `${p.name.toLowerCase()}@spark.test`,
           passwordHash,
-          birthdate: new Date(1988 + (i % 9), i % 12, 10 + i),
-          city: "Austin",
+          birthdate: new Date(1990 + (i % 9), i % 12, 10 + i),
+          city: CITY,
           verification: "VERIFIED",
           attended: 1,
         },
@@ -72,91 +74,107 @@ async function main() {
       email: "riley@spark.test",
       passwordHash,
       name: "Riley",
-      birthdate: new Date("1995-03-14"),
+      birthdate: new Date("1996-03-14"),
       gender: "MAN",
       seeking: ["WOMAN"],
-      city: "Austin",
+      city: CITY,
       verification: "PENDING",
     },
   });
 
-  const base = { createdById: admin.id, city: "Austin", status: "PUBLISHED" as const };
+  const base = { createdById: admin.id, city: CITY, status: "PUBLISHED" as const };
+
   // Ended two hours ago, everyone checked in: sparks are open.
-  const tasting = await prisma.event.create({
+  const lastNight = await prisma.event.create({
     data: {
       ...base,
-      title: "Natural wine and a blind tasting",
-      category: "Supper club",
-      description: "Six bottles, no labels, one very patient sommelier. Guess the grape, argue about the finish, and swap seats between flights so everyone meets everyone.",
-      venue: "Juniper, the back room",
-      address: "2400 E Cesar Chavez St",
-      startsAt: hours(-5),
+      title: "Night Shift: deep house till 4",
+      category: "House · Hollywood club night",
+      description: "Velour Room's Friday residency. Two rooms: deep house downstairs, disco edits on the roof. The crew holds a booth near the dance floor until midnight.",
+      venue: "Velour Room, Hollywood",
+      address: "Demo address, Hollywood",
+      meetup: "Bar Nocturne on Selma Ave, 10:30 pm. Look for the violet wristbands.",
+      startsAt: hours(-7),
       endsAt: hours(-2),
       capacity: 10,
-      priceCents: 3500,
+      priceCents: 4000,
     },
   });
   for (const u of users) {
-    await prisma.rsvp.create({ data: { eventId: tasting.id, userId: u.id, status: "GOING", attended: true } });
+    await prisma.rsvp.create({ data: { eventId: lastNight.id, userId: u.id, status: "GOING", attended: true } });
+  }
+
+  // Secret location, more than 24h away: address and meet spot stay hidden.
+  const warehouse = await prisma.event.create({
+    data: {
+      ...base,
+      title: "Halcyon Assembly: all-night techno",
+      category: "Techno · Underground rave",
+      secretLocation: true,
+      description: "Eight hours, one room, a sound system built for it. No phones on the dance floor: stickers on cameras at the door. Ages 21+. Bring ID and cash for water.",
+      venue: "Warehouse, Arts District",
+      address: "Demo address, Unit 4, Arts District",
+      meetup: "Taqueria La Lumbre, Santa Fe Ave, 10:15 pm. Eat first, then we walk over together.",
+      startsAt: hours(54),
+      endsAt: hours(62),
+      capacity: 12,
+      priceCents: 3000,
+    },
+  });
+  for (const u of [users[0], users[5], users[6]]) {
+    await prisma.rsvp.create({ data: { eventId: warehouse.id, userId: u.id, status: "GOING" } });
+  }
+
+  // Secret location within 24h: the address has dropped to the crew.
+  const jungle = await prisma.event.create({
+    data: {
+      ...base,
+      title: "Subterrane: jungle and drum and bass",
+      category: "Drum and bass · Underground rave",
+      secretLocation: true,
+      description: "Rollers, amen breaks and a crowd that actually dances. Three local selectors back to back.",
+      venue: "Loading dock, Downtown",
+      address: "Demo address, rear entrance, Downtown",
+      meetup: "Corner Store Coffee on 8th, 9:45 pm.",
+      startsAt: hours(20),
+      endsAt: hours(26),
+      capacity: 10,
+      priceCents: 2500,
+    },
+  });
+  for (const u of [users[0], users[7]]) {
+    await prisma.rsvp.create({ data: { eventId: jungle.id, userId: u.id, status: "GOING" } });
   }
 
   await prisma.event.create({
     data: {
       ...base,
-      title: "Sunset 5K and tacos",
-      category: "Run club",
-      description: "An easy-paced loop round the lake, split into pace groups that shuffle at the halfway point. Tacos and agua fresca after. All paces welcome.",
-      venue: "Lady Bird Lake trailhead",
-      address: "Lou Neff Point",
-      startsAt: hours(50),
-      endsAt: hours(52),
-      capacity: 12,
-    },
-  });
-  const pickleball = await prisma.event.create({
-    data: {
-      ...base,
-      title: "Pickleball doubles mixer",
-      category: "Social sport",
-      description: "Rotating doubles: new partner every game. Paddles provided. Nobody here is good yet, which is the point.",
-      venue: "Mueller courts",
-      address: "4730 Mueller Blvd",
-      startsAt: hours(76),
-      endsAt: hours(78),
-      capacity: 8,
-      priceCents: 1200,
-    },
-  });
-  for (const u of [users[0], users[5], users[6]]) {
-    await prisma.rsvp.create({ data: { eventId: pickleball.id, userId: u.id, status: "GOING" } });
-  }
-  await prisma.event.create({
-    data: {
-      ...base,
-      title: "Bouldering and beers",
-      category: "Climbing",
-      description: "Intro session with a coach for the first hour, then free climbing in pairs. Shoes included. Beers next door after.",
-      venue: "Crux Climbing Center",
-      address: "121 Pickle Rd",
-      startsAt: hours(124),
-      endsAt: hours(127),
+      title: "Afterglow: disco on the rooftop",
+      category: "Disco · Hollywood club night",
+      description: "Sunset start, rooftop views, a DJ who only plays records. Dress up a little.",
+      venue: "The Marlowe Rooftop, Hollywood",
+      address: "Demo address, top floor, Hollywood",
+      meetup: "Lobby bar, 7:30 pm.",
+      startsAt: hours(100),
+      endsAt: hours(106),
       capacity: 10,
-      priceCents: 2800,
+      priceCents: 3500,
     },
   });
   await prisma.event.create({
     data: {
       ...base,
       status: "DRAFT",
-      title: "Wine and paint",
-      category: "Art night",
-      description: "Draft: confirm the instructor before publishing.",
-      venue: "Canvas & Cork",
-      address: "1100 S Lamar Blvd",
+      title: "Acid Test: 303 all night",
+      category: "Acid house · Underground rave",
+      secretLocation: true,
+      description: "Draft: confirm the sound system before publishing.",
+      venue: "Warehouse, Vernon",
+      address: "TBC",
       startsAt: hours(200),
-      endsAt: hours(202),
-      capacity: 10,
-      priceCents: 4000,
+      endsAt: hours(208),
+      capacity: 12,
+      priceCents: 2000,
     },
   });
 

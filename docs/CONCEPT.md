@@ -1,30 +1,33 @@
-# Concept: Activity-First Dating
+# Concept: spark, nights out not swipes
 
-**Meet people by doing things together. No swiping.**
+**Go to the rave. Leave with a spark.**
+
+## The idea
+
+A dating app built around nightlife: underground raves, warehouse parties and Hollywood club nights. Instead of swiping, you join a small **crew** of singles (6 to 12 people) heading to the same night. The crew meets up before doors, goes in together, and for 24 hours afterward you can privately spark anyone you clicked with.
 
 ## Why now
 
 - **Swipe fatigue.** Many people say the big apps feel like a chore, a game, or full of fake profiles and bots.
-- **IRL is back.** Run clubs, pickleball, supper clubs and climbing gyms have become popular ways to meet people. People want to meet in person, but those places weren't built for dating.
-- **Safer and less stressful.** The first meeting is a small group activity in a public place, not a one-on-one date with a stranger.
+- **People already meet at shows.** Raves, club nights and DJ sets are where people connect, but going alone is daunting and there's no way to follow up with someone you met on the dance floor.
+- **Safer than a stranger date.** You meet a verified group in a public place first, and you're never the only one walking in.
 
 ## How it works
 
-1. **Verify.** Users verify their identity with a selfie check, so every profile is a real person.
-2. **Browse events.** Small events near them (6–12 people), like a Thursday 5K, wine and paint, a pickleball doubles mixer or a bouldering session. Events are balanced by who's looking for whom.
-3. **RSVP and show up.**
-4. **Spark.** Within 24 hours after the event, users privately "spark" anyone they clicked with. If two people spark each other, a chat opens. If not, nobody finds out.
+1. **Verify.** A selfie check, so everyone in your crew is a real person.
+2. **Pick a night.** Underground raves, warehouse parties, Hollywood club nights. Each one has a crew balanced by who's looking for whom.
+3. **Get the meet spot.** The crew meets before doors and goes in together. For secret-location raves, the address and meet spot drop to the crew 24 hours before.
+4. **Spark.** After the last set, spark anyone you clicked with. If two people spark each other, a chat opens. If not, nobody finds out.
 
 ## What makes it stand out
 
-- **No endless feed.** You only match with people you've met in person, which almost removes catfishing.
-- **Hosts and venues earn money,** so local businesses have a reason to promote it. Revenue comes from ticketed events and a membership.
-- **Reliability score.** People who RSVP and don't show up get lower priority for future events, which deals with flaking.
-- **Curated by a host/booker.** The founder organizes and curates events, and can later onboard other hosts.
+- **No feed of strangers.** You only match with people you've met on the night, which almost removes catfishing.
+- **Built for the scene.** Secret locations that drop to the crew, a meet spot so nobody walks in alone, and hosts who curate the night.
+- **Promoters and venues earn from it.** Crews fill rooms and sell tickets, so promoters have a reason to list their nights. Revenue comes from ticketed crews and a membership.
+- **Reliability score.** People who join a crew and don't show up get lower priority next time.
+- **Run by a booker.** The founder books and curates the nights, and can later onboard other promoters as hosts.
 
 ## Alternatives considered
 
-- **Friends as matchmakers.** Your friends swipe for you and suggest matches, which is fun and makes people more accountable.
-- **Niche communities.** Apps for sober singles, neurodivergent daters, or people over 40 tend to be very loyal, but the market is smaller.
-
-Activity-first was chosen as the main direction.
+- **Activity-first (run clubs, pickleball, supper clubs).** The original direction; nightlife is a sharper niche and fits the founder's booking background.
+- **Friends as matchmakers** and **niche communities** (sober, neurodivergent, 40+).

@@ -13,9 +13,9 @@ import { age, GENDER_LABEL, reliabilityScore } from "@/lib/rules";
 import { startVerification, updateProfile } from "./actions";
 
 const VERIFICATION_TEXT = {
-  UNVERIFIED: "Verify with a quick selfie before you RSVP to your first event.",
+  UNVERIFIED: "Verify with a quick selfie before you join your first crew.",
   PENDING: "Thanks. Your selfie is being reviewed. This usually takes less than a day.",
-  VERIFIED: "You're verified. You can RSVP to any event.",
+  VERIFIED: "You're verified. You can join any crew.",
   REJECTED: "We couldn't verify that selfie. Please try again in good light, facing the camera.",
 } as const;
 
@@ -38,7 +38,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
       </div>
 
       {param(sp, "welcome") && (
-        <Notice message="Welcome to spark. Verify your selfie and add a photo and bio, then find your first event." />
+        <Notice message="Welcome to spark. Verify your selfie and add a photo and bio, then find your first rave." />
       )}
       {param(sp, "saved") && <Notice message="Profile saved." />}
 
@@ -47,7 +47,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
           <CardHeader>
             <CardTitle>About you</CardTitle>
             <CardDescription>
-              Only people who were at the same event as you can see your profile.
+              Only people from a crew you were in can see your profile.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -65,7 +65,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                 <Input id="photoUrl" name="photoUrl" type="url" defaultValue={user.photoUrl ?? ""} placeholder="https://" />
               </Field>
               <Field id="bio" label="Bio">
-                <Textarea id="bio" name="bio" defaultValue={user.bio} maxLength={500} rows={4} placeholder="What do you love doing on a weeknight?" />
+                <Textarea id="bio" name="bio" defaultValue={user.bio} maxLength={500} rows={4} placeholder="Last great rave you saw? What's on repeat?" />
               </Field>
               <GenderChoices name="seeking" legend="Interested in" multiple selected={user.seeking} />
               <div>
@@ -102,7 +102,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               <p className="font-display text-3xl">{Math.round(score * 100)}%</p>
               <p className="text-muted-foreground">
                 {user.attended} attended, {user.noShows} missed. People who show up
-                get first pick of spots.
+                get first pick of crews.
               </p>
             </CardContent>
           </Card>

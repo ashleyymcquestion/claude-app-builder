@@ -7,6 +7,39 @@ export const SPARK_WINDOW_HOURS = 24;
 /** No single gender may take more than this share of an event's spots. */
 export const MAX_GENDER_SHARE = 0.6;
 
+/** Underground raves keep the address secret until this long before doors. */
+export const LOCATION_DROP_HOURS = 24;
+
+/** When the address and meet spot are revealed to the crew. */
+export function locationDropsAt(startsAt: Date) {
+  return new Date(startsAt.getTime() - LOCATION_DROP_HOURS * 3600_000);
+}
+
+type LocationViewer = {
+  secret: boolean;
+  inCrew: boolean;
+  isHost: boolean;
+  startsAt: Date;
+  now?: Date;
+};
+
+const dropped = (v: LocationViewer) => (v.now ?? new Date()) >= locationDropsAt(v.startsAt);
+
+/**
+ * Club nights have a public address. Secret-location raves only show the
+ * address to the crew, once it has dropped.
+ */
+export function canSeeAddress(v: LocationViewer) {
+  if (v.isHost || !v.secret) return true;
+  return v.inCrew && dropped(v);
+}
+
+/** The crew's meet spot is only ever for the crew (and drops with a secret address). */
+export function canSeeMeetup(v: LocationViewer) {
+  if (v.isHost) return true;
+  return v.inCrew && (!v.secret || dropped(v));
+}
+
 export function sparkWindow(endsAt: Date) {
   return {
     opens: endsAt,

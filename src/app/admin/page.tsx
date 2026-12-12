@@ -30,21 +30,21 @@ export default async function AdminPage() {
     <div className="space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Host dashboard</h1>
-        <Button asChild><Link href="/admin/events/new">New event</Link></Button>
+        <Button asChild><Link href="/admin/events/new">New rave</Link></Button>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-xl">Events</h2>
+        <h2 className="text-2xl">Raves</h2>
         {events.length === 0 ? (
-          <p className="text-muted-foreground">No events in the last week or coming up. Create one to get started.</p>
+          <p className="text-muted-foreground">No raves in the last week or coming up. Add one to get started.</p>
         ) : (
           <div className="overflow-x-auto rounded-md border">
             <table className="w-full text-sm">
               <thead className="bg-card text-left text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2 font-medium">Event</th>
-                  <th className="px-4 py-2 font-medium">When</th>
-                  <th className="px-4 py-2 font-medium">List</th>
+                  <th className="px-4 py-2 font-medium">Rave</th>
+                  <th className="px-4 py-2 font-medium">Doors</th>
+                  <th className="px-4 py-2 font-medium">Crew</th>
                   <th className="px-4 py-2 font-medium">Status</th>
                 </tr>
               </thead>
@@ -68,7 +68,7 @@ export default async function AdminPage() {
                       </td>
                       <td className="px-4 py-3">
                         {needsCheckIn ? (
-                          <Badge>Check in guests</Badge>
+                          <Badge>Check in the crew</Badge>
                         ) : (
                           <Badge variant="secondary">{e.status.charAt(0) + e.status.slice(1).toLowerCase()}</Badge>
                         )}
@@ -83,7 +83,7 @@ export default async function AdminPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl">Selfie checks waiting ({pending.length})</h2>
+        <h2 className="text-2xl">Selfie checks waiting ({pending.length})</h2>
         <p className="text-sm text-muted-foreground">
           Until a selfie verification provider is connected, approve people you&apos;ve confirmed are real.
         </p>
@@ -114,7 +114,7 @@ export default async function AdminPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl">Open reports ({reports.length})</h2>
+        <h2 className="text-2xl">Open reports ({reports.length})</h2>
         {reports.length === 0 ? (
           <p className="text-muted-foreground">No open reports.</p>
         ) : (

@@ -43,7 +43,7 @@ export async function sparkAction(formData: FormData) {
     }),
     blockedIds(me.id),
   ]);
-  if (!event || !isSparkWindowOpen(event.endsAt)) fail(back, "Sparks for this event are closed.");
+  if (!event || !isSparkWindowOpen(event.endsAt)) fail(back, "Sparks for this rave are closed.");
   const them = rsvps.find((r) => r.userId === toId)?.user;
   if (!rsvps.some((r) => r.userId === me.id) || !them || blocked.has(toId) || !compatible(me, them)) {
     fail(back, "You can't spark this person.");

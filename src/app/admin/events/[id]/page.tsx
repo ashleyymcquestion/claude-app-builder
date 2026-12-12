@@ -56,13 +56,13 @@ export default async function AdminEventPage({
         <Badge variant="secondary">{event.status.charAt(0) + event.status.slice(1).toLowerCase()}</Badge>
         {event.status !== "PUBLISHED" && statusButton("PUBLISHED", "Publish", "default")}
         {event.status === "PUBLISHED" && !started && statusButton("DRAFT", "Unpublish", "outline")}
-        {event.status !== "CANCELLED" && !started && statusButton("CANCELLED", "Cancel event", "destructive")}
+        {event.status !== "CANCELLED" && !started && statusButton("CANCELLED", "Cancel rave", "destructive")}
       </div>
-      {param(sp, "saved") && <Notice message="Event saved." />}
+      {param(sp, "saved") && <Notice message="Rave saved." />}
 
       <section className="space-y-3">
-        <h2 className="text-xl">
-          Guest list: {going.length}/{event.capacity}
+        <h2 className="text-2xl">
+          Crew: {going.length}/{event.capacity}
           {Object.keys(genderCounts).length > 0 && (
             <span className="ml-2 text-sm text-muted-foreground">
               ({Object.entries(genderCounts).map(([g, n]) => `${n} ${g.toLowerCase()}`).join(", ")})
@@ -71,8 +71,8 @@ export default async function AdminEventPage({
         </h2>
         {started && going.length > 0 && (
           <p className="text-sm text-muted-foreground">
-            Check people in after the event. Only people marked as here can spark each other, and
-            no-shows lower someone&apos;s reliability.
+            Check the crew in at the meet-up or after the rave. Only people marked as here can spark
+            each other, and no-shows lower someone&apos;s reliability.
           </p>
         )}
         {going.length === 0 ? (
@@ -120,7 +120,7 @@ export default async function AdminEventPage({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl">Details</h2>
+        <h2 className="text-2xl">Details</h2>
         <FormError message={param(sp, "error")} />
         <EventForm action={updateEvent} event={event} submitLabel="Save changes" />
       </section>

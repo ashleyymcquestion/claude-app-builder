@@ -9,6 +9,7 @@ export function Invite({
   venue,
   startsAt,
   priceCents,
+  secret = false,
   footer,
 }: {
   href: string;
@@ -17,6 +18,7 @@ export function Invite({
   venue: string;
   startsAt: Date;
   priceCents: number;
+  secret?: boolean;
   footer?: React.ReactNode;
 }) {
   const weekday = startsAt.toLocaleDateString("en-US", { weekday: "long" });
@@ -31,10 +33,13 @@ export function Invite({
           <span className="text-xs">{month}</span>
         </div>
         <div className="min-w-0 space-y-1">
-          <p className="text-xs text-muted-foreground">{category}</p>
-          <p className="font-display text-xl leading-snug">{title}</p>
+          <p className="text-xs text-muted-foreground">
+            {category}
+            {secret && <span className="text-spark"> · Secret location</span>}
+          </p>
+          <p className="font-display text-2xl leading-tight">{title}</p>
           <p className="text-sm text-muted-foreground">
-            {venue}, {time} · {formatPrice(priceCents)}
+            {venue}, {time} · {priceCents === 0 ? "Free entry" : `${formatPrice(priceCents)} ticket`}
           </p>
           {footer && <div className="pt-1 text-sm">{footer}</div>}
         </div>

@@ -1,30 +1,30 @@
 @import "tailwindcss";
 
 /*
-  Design tokens. Evening members' club: a bottle-green lounge, ivory text,
-  brass details, and one rose colour reserved for sparks.
+  Design tokens. Evening members' club after dark: a black room, electric
+  blue for actions, and violet reserved for sparks.
 */
 :root {
   color-scheme: dark;
   --radius: 0.5rem;
-  --background: #10251d; /* bottle-green lounge */
-  --foreground: #efe8d8; /* ivory */
-  --card: #173226;
-  --card-foreground: #efe8d8;
-  --primary: #c9a35b; /* brass */
-  --primary-foreground: #10251d;
-  --secondary: #21402f;
-  --secondary-foreground: #efe8d8;
-  --muted: #21402f;
-  --muted-foreground: #a9b5a6;
-  --accent: #21402f;
-  --accent-foreground: #efe8d8;
-  --destructive: #f08a7e;
-  --border: #2d4d3c;
-  --input: #3a5c49;
-  --ring: #c9a35b;
-  --spark: #e07a8b; /* rose: used only for sparks */
-  --spark-foreground: #10251d;
+  --background: #07070c; /* black */
+  --foreground: #eceaf6;
+  --card: #10101a;
+  --card-foreground: #eceaf6;
+  --primary: #5b8cff; /* electric blue */
+  --primary-foreground: #07070c;
+  --secondary: #1a1a2b;
+  --secondary-foreground: #eceaf6;
+  --muted: #1a1a2b;
+  --muted-foreground: #a3a1b8;
+  --accent: #1a1a2b;
+  --accent-foreground: #eceaf6;
+  --destructive: #ff7a8a;
+  --border: #26263d;
+  --input: #34345a;
+  --ring: #5b8cff;
+  --spark: #a66bff; /* violet: used only for sparks */
+  --spark-foreground: #07070c;
 }
 
 @theme inline {
@@ -51,7 +51,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -62,19 +62,28 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
   h1, h2, h3 {
-    @apply font-display font-medium tracking-tight;
+    @apply font-display font-bold tracking-tight;
   }
 }
 
-/* The guest-list invitation: the one memorable element. A brass double
-   rule framing the event, with the date set like an engraved card. */
+/* The guest-list invitation: the one memorable element. A blue outer rule
+   and a violet inner rule frame the event, with the date set like an
+   engraved card. */
 .invite {
   @apply relative block rounded-md bg-card p-1.5 transition-colors;
   border: 1px solid color-mix(in oklab, var(--primary) 55%, transparent);
 }
 .invite-inner {
   @apply grid grid-cols-[5rem_1fr] gap-5 rounded-sm p-5;
-  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
+  border: 1px solid color-mix(in oklab, var(--spark) 40%, transparent);
+}
+
+/* Wordmark: blue into violet. */
+.wordmark {
+  background: linear-gradient(90deg, var(--primary), var(--spark));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .invite:hover {
   border-color: var(--primary);

@@ -19,6 +19,7 @@ A common setup that's easy to deploy later (e.g. Vercel + a managed Postgres).
 - [x] Block and report
 - [x] Admin dashboard to create and run events
 - [x] Reliability score (attendance / no-shows)
+- [x] Crew meet spot (crew only) and secret locations that drop 24h before doors
 
 ## Safety and privacy
 

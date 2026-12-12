@@ -58,7 +58,7 @@ export async function login(formData: FormData) {
   if (!(await rateLimit(`login:${email}`, 10, 15))) {
     fail("/login", "Too many login attempts. Please wait 15 minutes.");
   }
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await prisma.user.findUnique({ where: { email }, omit: { passwordHash: false } });
   // Compare against a dummy hash when the user doesn't exist, so timing
   // doesn't reveal which emails have accounts.
   const ok = await bcrypt.compare(

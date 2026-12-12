@@ -27,7 +27,7 @@ export default async function ChatPage({
     include: {
       userA: true,
       userB: true,
-      event: true,
+      event: { omit: { address: true, meetup: true } },
       messages: { orderBy: { createdAt: "asc" }, take: 500 },
     },
   });

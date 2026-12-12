@@ -38,7 +38,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
             <GenderChoices name="seeking" legend="Interested in" multiple />
             <Button className="w-full">Create account</Button>
             <p className="text-xs text-muted-foreground">
-              You must be 18 or older. You&apos;ll verify with a selfie before your first event.
+              You must be 18 or older. You&apos;ll verify with a selfie before your first rave.
             </p>
           </form>
         </CardContent>

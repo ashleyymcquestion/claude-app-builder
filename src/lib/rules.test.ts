@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   age,
+  canSeeAddress,
+  canSeeMeetup,
   compatible,
   isLowReliability,
   isSparkWindowOpen,
@@ -21,6 +23,32 @@ describe("spark window", () => {
   });
   it("closes after 24 hours", () => {
     assert.equal(isSparkWindowOpen(end, new Date("2026-06-02T20:01:00Z")), false);
+  });
+});
+
+describe("location drop", () => {
+  const startsAt = new Date("2026-06-06T22:00:00Z");
+  const before = new Date("2026-06-05T21:00:00Z"); // 25h before doors
+  const after = new Date("2026-06-05T23:00:00Z"); // 23h before doors
+  const rave = { secret: true, isHost: false, startsAt };
+  const club = { secret: false, isHost: false, startsAt };
+  it("keeps a secret address from the crew until 24 hours before", () => {
+    assert.equal(canSeeAddress({ ...rave, inCrew: true, now: before }), false);
+    assert.equal(canSeeAddress({ ...rave, inCrew: true, now: after }), true);
+    assert.equal(canSeeMeetup({ ...rave, inCrew: true, now: before }), false);
+    assert.equal(canSeeMeetup({ ...rave, inCrew: true, now: after }), true);
+  });
+  it("never shows a secret address outside the crew", () => {
+    assert.equal(canSeeAddress({ ...rave, inCrew: false, now: after }), false);
+  });
+  it("shows a club's address to everyone, but the meet spot only to the crew", () => {
+    assert.equal(canSeeAddress({ ...club, inCrew: false, now: before }), true);
+    assert.equal(canSeeMeetup({ ...club, inCrew: false, now: after }), false);
+    assert.equal(canSeeMeetup({ ...club, inCrew: true, now: before }), true);
+  });
+  it("always shows everything to the host", () => {
+    assert.equal(canSeeAddress({ ...rave, isHost: true, inCrew: false, now: before }), true);
+    assert.equal(canSeeMeetup({ ...rave, isHost: true, inCrew: false, now: before }), true);
   });
 });
 
