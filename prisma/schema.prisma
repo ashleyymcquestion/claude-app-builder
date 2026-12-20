@@ -117,10 +117,20 @@ model Event {
   timeZone    String      @default("America/Los_Angeles")
   startsAt    DateTime
   endsAt      DateTime
-  priceCents  Int         @default(0)
+  /// Lowest ticket price in `currency`, in cents. Null when unknown.
+  priceCents  Int?        @default(0)
+  currency    String      @default("USD")
   status      EventStatus @default(DRAFT)
-  createdById String
-  createdBy   User        @relation(fields: [createdById], references: [id])
+  /// Null for nights imported from a listings feed.
+  createdById String?
+  createdBy   User?       @relation(fields: [createdById], references: [id])
+  /// "host" for nights a host created; "ticketmaster" for imported ones.
+  source      String      @default("host")
+  /// The listing's id at the source, so a re-import updates instead of duplicating.
+  externalId  String?
+  /// Where to buy tickets (imported nights)
+  ticketUrl   String?
+  importedAt  DateTime?
   createdAt   DateTime    @default(now())
 
   rsvps     Rsvp[]
@@ -129,6 +139,7 @@ model Event {
   purchases Purchase[]
 
   @@index([city, startsAt])
+  @@unique([source, externalId])
 }
 
 model Rsvp {

@@ -77,7 +77,7 @@ export function EventForm({
           <Input id="endsAt" name="endsAt" type="datetime-local" required defaultValue={event && toLocalInput(event.endsAt, zone)} />
         </Field>
         <Field id="price" label="Ticket ($)" hint="0 for free entry">
-          <Input id="price" name="price" type="number" min={0} max={500} step="0.01" required defaultValue={event ? event.priceCents / 100 : 0} />
+          <Input id="price" name="price" type="number" min={0} max={500} step="0.01" required defaultValue={event ? (event.priceCents ?? 0) / 100 : 0} />
         </Field>
       </div>
       <div>

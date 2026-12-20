@@ -115,7 +115,7 @@ export default async function EventPage({
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Ticket</dt>
-          <dd>{event.priceCents === 0 ? "Free entry" : formatPrice(event.priceCents)}</dd>
+          <dd>{event.priceCents === null ? "Tickets on sale" : event.priceCents === 0 ? "Free entry" : formatPrice(event.priceCents)}</dd>
         </div>
       </dl>
 

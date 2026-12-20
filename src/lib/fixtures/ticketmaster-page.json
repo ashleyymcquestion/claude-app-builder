@@ -1,0 +1,44 @@
+{
+  "_embedded": {
+    "events": [
+      {
+        "id": "vvG1demo0001",
+        "name": "Sample DJ: All Night Long",
+        "url": "https://www.ticketmaster.com/sample-dj-all-night-long/event/0000DEMO",
+        "info": "Doors at 10 pm. 21+ with ID.",
+        "dates": {
+          "start": { "localDate": "2026-12-19", "localTime": "22:00:00", "dateTime": "2026-12-20T06:00:00Z" },
+          "timezone": "America/Los_Angeles",
+          "status": { "code": "onsale" }
+        },
+        "classifications": [{ "segment": { "name": "Music" }, "genre": { "name": "Dance/Electronic" }, "subGenre": { "name": "House" } }],
+        "priceRanges": [{ "type": "standard", "currency": "USD", "min": 35.5, "max": 80 }],
+        "_embedded": { "venues": [{ "name": "Demo Hall", "timezone": "America/Los_Angeles", "city": { "name": "Hollywood" }, "address": { "line1": "100 Demo St" } }] }
+      },
+      {
+        "id": "vvG1demo0002",
+        "name": "Sample Techno Night",
+        "url": "javascript:alert(1)",
+        "dates": {
+          "start": { "localDate": "2026-12-20", "dateTime": "2026-12-20T22:00:00Z" },
+          "end": { "dateTime": "2026-12-21T05:00:00Z" },
+          "status": { "code": "cancelled" }
+        },
+        "classifications": [{ "genre": { "name": "Undefined" }, "subGenre": { "name": "Undefined" } }],
+        "_embedded": { "venues": [{ "name": "Demo Club", "timezone": "Europe/London" }] }
+      },
+      {
+        "id": "vvG1demo0003",
+        "name": "Date only, no time",
+        "dates": { "start": { "localDate": "2026-12-21", "dateTimeTBA": true } }
+      },
+      {
+        "id": "vvG1demo0004",
+        "name": "Postponed show",
+        "dates": { "start": { "dateTime": "2026-12-22T04:00:00Z" }, "status": { "code": "postponed" } }
+      },
+      { "name": "No id at all", "dates": { "start": { "dateTime": "2026-12-22T04:00:00Z" } } }
+    ]
+  },
+  "page": { "size": 5, "totalElements": 5, "totalPages": 1, "number": 0 }
+}

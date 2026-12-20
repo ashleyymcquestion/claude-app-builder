@@ -21,7 +21,7 @@ export function Invite({
   city: string;
   startsAt: Date;
   timeZone: string;
-  priceCents: number;
+  priceCents: number | null;
   secret?: boolean;
   footer?: React.ReactNode;
 }) {
@@ -46,7 +46,7 @@ export function Invite({
           </p>
           <p className="font-display text-2xl leading-tight">{title}</p>
           <p className="text-sm text-muted-foreground">
-            {venue}, {time} · {priceCents === 0 ? "Free entry" : `${formatPrice(priceCents)} ticket`}
+            {venue}, {time} · {priceCents === null ? "Tickets on sale" : priceCents === 0 ? "Free entry" : `${formatPrice(priceCents)} ticket`}
           </p>
           {footer && <div className="pt-1 text-sm">{footer}</div>}
         </div>
