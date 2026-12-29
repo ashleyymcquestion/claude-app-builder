@@ -40,12 +40,14 @@ async function fetchPage(area: ImportCity, page: number, now: Date, key: string)
   return searchPage.parse(await res.json());
 }
 
-async function importCity(area: ImportCity, key: string, now: Date): Promise<ImportResult> {
+async function importCity(area: ImportCity, key: string, now: Date, seen: Set<string>): Promise<ImportResult> {
   const result: ImportResult = { city: area.city, added: 0, updated: 0, skipped: 0 };
   for (let page = 0; page < MAX_PAGES; page++) {
     const data = await fetchPage(area, page, now, key);
     for (const raw of data._embedded?.events ?? []) {
       const night = toNight(raw, area, now);
+      if (night && seen.has(night.externalId)) continue; // an earlier area already has it
+      if (night) seen.add(night.externalId);
       if (!night) {
         result.skipped++;
         continue;
@@ -79,9 +81,10 @@ export async function importTicketmaster(cities = IMPORT_CITIES, now = new Date(
   const key = process.env.TICKETMASTER_API_KEY;
   if (!key) throw new Error("Set TICKETMASTER_API_KEY to import nights.");
   const results: ImportResult[] = [];
+  const seen = new Set<string>();
   for (const area of cities) {
     try {
-      results.push(await importCity(area, key, now));
+      results.push(await importCity(area, key, now, seen));
     } catch (e) {
       results.push({ city: area.city, added: 0, updated: 0, skipped: 0, error: (e as Error).message });
       if ((e as Error).message.includes("API key")) break; // every city would fail the same way

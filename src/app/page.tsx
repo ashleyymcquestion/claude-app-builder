@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
+import { Notice } from "@/components/FormError";
 import { formatPrice } from "@/lib/format";
+import { param, type SearchParams } from "@/lib/forms";
 import { FREE_SPARKS_PER_NIGHT, PRICES, SPARK_WINDOW_HOURS, UNLIMITED_WINDOW_HOURS } from "@/lib/rules";
 import { Button } from "@/components/ui/button";
 
 const steps = [
   ["Get verified", "A quick selfie check, so everyone you meet is a real person."],
-  ["Pick a night", "Underground raves, warehouse parties and club nights, from LA to Berlin to Tokyo. Pick your city, see how many singles are going, get your ticket, tap I'm going."],
+  ["Pick a night", "Underground raves, warehouse parties and club nights from Los Angeles to San Diego. See how many singles are going, get your ticket, tap I'm going."],
   ["Check in when you get there", "Meet other singles at the meet spot before doors, then tap I'm here. For secret raves, the address and meet spot drop 24 hours before."],
   ["Spark after the last set", "Spark up to 3 people you clicked with. If they spark you too, a chat opens. If not, nobody ever knows."],
 ];
@@ -34,10 +36,12 @@ function SampleShow() {
   );
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: SearchParams }) {
   if (await currentUser()) redirect("/events");
+  const sp = await searchParams;
   return (
     <div className="space-y-16 py-4">
+      {param(sp, "deleted") && <Notice message="Your account and all your data have been deleted." />}
       <section className="space-y-8 text-center">
         <div className="space-y-4">
           <h1 className="mx-auto max-w-2xl text-5xl leading-[1.05] sm:text-6xl">

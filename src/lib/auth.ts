@@ -64,6 +64,10 @@ export async function rateLimit(key: string, limit = 10, windowMinutes = 15) {
   });
   if (count >= limit) return false;
   await prisma.authAttempt.create({ data: { key: fullKey } });
+  // Attempts name an email or member id, so don't keep them past a day.
+  if (Math.random() < 0.05) {
+    await prisma.authAttempt.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 86400_000) } } });
+  }
   return true;
 }
 

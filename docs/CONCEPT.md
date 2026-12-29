@@ -4,7 +4,7 @@
 
 ## The idea
 
-A dating app built around nightlife: underground raves, warehouse parties and club nights in cities worldwide. Instead of swiping, you see which verified singles are going to the same night. Singles can meet at the night's meet spot before doors, check in when they arrive, and afterward privately spark anyone they clicked with.
+A dating app built around nightlife: underground raves, warehouse parties and club nights, starting in Southern California (Los Angeles to San Diego). Instead of swiping, you see which verified singles are going to the same night. Singles can meet at the night's meet spot before doors, check in when they arrive, and afterward privately spark anyone they clicked with.
 
 ## Why now
 

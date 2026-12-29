@@ -6,6 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { createSession, destroySession, rateLimit } from "@/lib/auth";
 import { fail, firstIssue } from "@/lib/forms";
+import { CITY_NAMES } from "@/lib/cities";
 import { age } from "@/lib/rules";
 
 const genders = ["WOMAN", "MAN", "NONBINARY"] as const;
@@ -17,7 +18,7 @@ const signupSchema = z.object({
   birthdate: z.coerce.date({ message: "Please enter your birthdate." }),
   gender: z.enum(genders, { message: "Please choose your gender." }),
   seeking: z.array(z.enum(genders)).min(1, "Choose at least one gender you're looking for."),
-  city: z.string().trim().min(1, "Please enter your city.").max(60),
+  city: z.enum(CITY_NAMES, { message: "Pick a city spark is open in." }),
 });
 
 export async function signup(formData: FormData) {

@@ -221,110 +221,84 @@ async function main() {
     },
   });
 
-  // Nights around the world, each at normal local club hours, with a couple
-  // of local members going.
-  const world: {
-    city: string;
-    timeZone: string;
-    locals: { name: string; gender: Gender; seeking: Gender[]; bio: string }[];
-    nights: { title: string; category: string; venue: string; meetup: string; inDays: number; hour: number; hours: number; price: number; secret?: boolean; description: string }[];
-  }[] = [
+  // Elsewhere in Southern California, with a couple of local members going.
+  const socal: { city: string; locals: { name: string; gender: Gender; seeking: Gender[]; bio: string }[]; title: string; category: string; venue: string; meetup: string; inDays: number; hour: number; hours: number; price: number; secret?: boolean; description: string }[] = [
     {
-      city: "New York",
-      timeZone: "America/New_York",
+      city: "Long Beach",
       locals: [
-        { name: "Zoe", gender: "WOMAN", seeking: ["MAN"], bio: "Bushwick lifer. Techno, natural wine, bad puns." },
-        { name: "Andre", gender: "MAN", seeking: ["WOMAN"], bio: "House heads unite. I'll know every track." },
+        { name: "Nadia", gender: "WOMAN", seeking: ["MAN"], bio: "Harbor sunsets, then house till close." },
+        { name: "Chris", gender: "MAN", seeking: ["WOMAN"], bio: "Vinyl DJ on weekends, bike commuter on weekdays." },
       ],
-      nights: [
-        { title: "Basement Nine: techno till 6", category: "Techno · Underground rave", venue: "Basement Nine, Bushwick", meetup: "Pizza window on Flushing Ave, 10:30 pm.", inDays: 1, hour: 23, hours: 7, price: 3000, secret: true, description: "Low ceiling, loud system, no photos." },
-        { title: "Sundown: house on the pier", category: "House · Club night", venue: "Pier Deck, Brooklyn", meetup: "Bar Atlas by the gate, 6:30 pm.", inDays: 5, hour: 19, hours: 6, price: 2500, description: "Sunset over the river, then a proper dance." },
-      ],
+      title: "Harbor Lights: house by the water",
+      category: "House · Club night",
+      venue: "Pier Room, Downtown Long Beach",
+      meetup: "Dockside taproom next door, 8:30 pm.",
+      inDays: 2, hour: 21, hours: 5, price: 2000,
+      description: "Waterfront room, warm house sets, early start.",
     },
     {
-      city: "London",
-      timeZone: "Europe/London",
+      city: "Orange County",
       locals: [
-        { name: "Amara", gender: "WOMAN", seeking: ["MAN", "NONBINARY"], bio: "Jungle, garage, and a strong cup of tea after." },
-        { name: "Finn", gender: "MAN", seeking: ["WOMAN"], bio: "Bass music nerd. Will talk sound systems all night." },
+        { name: "Bianca", gender: "WOMAN", seeking: ["MAN", "NONBINARY"], bio: "Techno in Santa Ana, beach in the morning." },
+        { name: "Ryan", gender: "MAN", seeking: ["WOMAN"], bio: "Engineer by day. Will drive to any good sound system." },
       ],
-      nights: [
-        { title: "Lowlight: drum and bass all night", category: "Drum and bass · Club night", venue: "Lowlight, Hackney Wick", meetup: "Canal-side bar, two doors down, 9:30 pm.", inDays: 2, hour: 22, hours: 6, price: 2000, description: "Three rooms of rollers and liquid." },
-      ],
+      title: "Coastline: warehouse techno",
+      category: "Techno · Underground rave",
+      venue: "Warehouse, Santa Ana",
+      meetup: "Coffee bar on 4th St, 9:45 pm.",
+      inDays: 3, hour: 22, hours: 6, price: 2500, secret: true,
+      description: "One room, a proper rig, lights off. 21+.",
     },
     {
-      city: "Berlin",
-      timeZone: "Europe/Berlin",
+      city: "San Diego",
       locals: [
-        { name: "Lena", gender: "WOMAN", seeking: ["MAN", "WOMAN"], bio: "Sunday afternoons on the dance floor are the best part of the week." },
-        { name: "Jonas", gender: "MAN", seeking: ["WOMAN"], bio: "Minimal and hypnotic. Long sets only." },
+        { name: "Camila", gender: "WOMAN", seeking: ["MAN"], bio: "Disco and dancing until my feet give up." },
+        { name: "Jake", gender: "MAN", seeking: ["WOMAN"], bio: "Surf, sleep, then the club. In that order." },
       ],
-      nights: [
-        { title: "Halle Nord: techno till Sunday noon", category: "Techno · Club night", venue: "Halle Nord, Friedrichshain", meetup: "Späti on the corner, 11:30 pm.", inDays: 1, hour: 23, hours: 13, price: 2000, description: "Doors Saturday night, closes when it closes. No photos." },
-        { title: "Kiezklang: open-air minimal", category: "Minimal · Underground rave", venue: "Riverside lot, Treptow", meetup: "S-Bahn exit, 9:45 pm.", inDays: 6, hour: 22, hours: 8, price: 1500, secret: true, description: "Open air by the river. Dress warm." },
-      ],
-    },
-    {
-      city: "Tokyo",
-      timeZone: "Asia/Tokyo",
-      locals: [
-        { name: "Yui", gender: "WOMAN", seeking: ["MAN"], bio: "City pop by day, deep house by night." },
-        { name: "Kenji", gender: "MAN", seeking: ["WOMAN"], bio: "Record shop Saturdays, club Saturday nights." },
-      ],
-      nights: [
-        { title: "Neon Floor: Shibuya all-nighter", category: "House and techno · Club night", venue: "Neon Floor, Shibuya", meetup: "Konbini across the street, 9:30 pm.", inDays: 3, hour: 22, hours: 7, price: 3500, description: "Small room, perfect sound, last train is not an option." },
-      ],
-    },
-    {
-      city: "Mexico City",
-      timeZone: "America/Mexico_City",
-      locals: [
-        { name: "Sofía", gender: "WOMAN", seeking: ["MAN", "NONBINARY"], bio: "Open-air raves and tacos al pastor at 5 am." },
-        { name: "Mateo", gender: "MAN", seeking: ["WOMAN"], bio: "Organic house and long sunrises." },
-      ],
-      nights: [
-        { title: "Bosque Abierto: sunrise techno", category: "Techno · Underground rave", venue: "Forest clearing, outside the city", meetup: "Café Raíz, Roma Norte, 8:30 pm. Shuttle leaves at 9.", inDays: 4, hour: 21, hours: 9, price: 2800, secret: true, description: "Open air under the trees until sunrise." },
-      ],
+      title: "Gaslamp After Dark: disco and house",
+      category: "Disco · Club night",
+      venue: "Club Lumen, Gaslamp Quarter",
+      meetup: "Rooftop bar across the street, 9:00 pm.",
+      inDays: 4, hour: 22, hours: 4, price: 3000,
+      description: "Disco edits, house classics and a packed floor.",
     },
   ];
-  for (const [i, c] of world.entries()) {
+  for (const [i, n] of socal.entries()) {
     const locals = [];
-    for (const [j, p] of c.locals.entries()) {
+    for (const [j, p] of n.locals.entries()) {
       locals.push(
         await prisma.user.create({
           data: {
             ...p,
-            email: `${p.name.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}@spark.test`,
+            email: `${p.name.toLowerCase()}@spark.test`,
             passwordHash,
-            birthdate: new Date(1992 + i, j * 5, 8 + i),
-            city: c.city,
+            birthdate: new Date(1993 + i, j * 4, 9 + i),
+            city: n.city,
             verification: "VERIFIED",
           },
         }),
       );
     }
-    for (const n of c.nights) {
-      const startsAt = addDays(next(c.timeZone, n.hour), n.inDays);
-      const night = await prisma.event.create({
-        data: {
-          createdById: admin.id,
-          status: "PUBLISHED",
-          city: c.city,
-          timeZone: c.timeZone,
-          title: n.title,
-          category: n.category,
-          description: n.description,
-          venue: n.venue,
-          address: `Demo address, ${n.venue}`,
-          meetup: n.meetup,
-          secretLocation: n.secret ?? false,
-          startsAt,
-          endsAt: addHours(startsAt, n.hours),
-          priceCents: n.price,
-        },
-      });
-      await going(night.id, locals);
-    }
+    const startsAt = addDays(next(LA, n.hour), n.inDays);
+    const night = await prisma.event.create({
+      data: {
+        createdById: admin.id,
+        status: "PUBLISHED",
+        city: n.city,
+        timeZone: LA,
+        title: n.title,
+        category: n.category,
+        description: n.description,
+        venue: n.venue,
+        address: `Demo address, ${n.venue}`,
+        meetup: n.meetup,
+        secretLocation: n.secret ?? false,
+        startsAt,
+        endsAt: addHours(startsAt, n.hours),
+        priceCents: n.price,
+      },
+    });
+    await going(night.id, locals);
   }
 
   console.log(`Seeded. Log in as host@spark.test or maya@spark.test (free) or leo@spark.test (unlimited) (password: ${DEMO_PASSWORD}).`);

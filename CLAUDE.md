@@ -4,8 +4,9 @@ Nightlife dating app ("spark"). Singles say they're going to an underground
 rave or club night, can meet at the night's meet spot before doors, check
 themselves in ("I'm here"), then privately spark each other afterward. A chat
 opens only when both people spark. No swiping, no browsing feed of profiles.
-(Code still calls a night an `Event`.) Worldwide: each night has a `city` and
-an IANA `timeZone`; show its times with `formatWhen(date, event.timeZone)` and
+(Code still calls a night an `Event`.) Open in Southern California for now: cities
+are listed in `src/lib/cities.ts` (add one there to open it). Each night has a
+`city` and an IANA `timeZone`; show its times with `formatWhen(date, event.timeZone)` and
 read host input with `parseLocalInput` (`src/lib/time.ts`), never the server's
 zone.
 
@@ -34,6 +35,8 @@ constants above it); payments in `src/lib/billing.ts`.
 - Secret-location addresses and all meet spots follow `canSeeAddress` /
   `canSeeMeetup` in `src/lib/rules.ts`. Never load them in a query for someone
   who can't see them (use `omit`), so they can't leak into the page payload.
+- Deleting an account (`src/lib/account.ts`) removes everything tied to the
+  member; new tables holding member data must cascade on user delete.
 - Password hashes are omitted by default in `src/lib/db.ts`; only login loads one.
 - Never commit secrets. `.env` is git-ignored; use `.env.example` for names only.
 - This repo is public.

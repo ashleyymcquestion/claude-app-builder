@@ -3,6 +3,7 @@ import { Invite } from "@/components/Invite";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { requireUser } from "@/lib/auth";
+import { CITY_NAMES, DEFAULT_CITY } from "@/lib/cities";
 import { prisma } from "@/lib/db";
 import { param, type SearchParams } from "@/lib/forms";
 import { canCheckIn, hasUnlimited, isSparkWindowOpen, sparkWindow, UNLIMITED_WINDOW_HOURS } from "@/lib/rules";
@@ -11,7 +12,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   const user = await requireUser();
   const sp = await searchParams;
   const now = new Date();
-  const live = { status: "PUBLISHED" as const, endsAt: { gt: now } };
+  // Only cities spark is open in (src/lib/cities.ts).
+  const live = { status: "PUBLISHED" as const, endsAt: { gt: now }, city: { in: CITY_NAMES } };
+  const manyCities = CITY_NAMES.length > 1;
 
   // Every city with nights coming up, busiest first.
   const cities = (
@@ -20,17 +23,19 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   const total = cities.reduce((n, c) => n + c._count._all, 0);
   const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-  // ?city= picks a city ("" means everywhere). With no choice yet, start in
-  // the member's own city if it has nights, otherwise show the whole world.
-  const asked = param(sp, "city");
-  const city = (asked ?? (cities.some((c) => same(c.city, user.city)) ? user.city : "")).trim();
+  // ?city= picks a city ("" means all of them). With no choice yet, start in
+  // the member's own city if it has nights. With one city, it's always that.
+  const asked = manyCities ? param(sp, "city") : undefined;
+  const city = manyCities
+    ? (asked ?? (cities.some((c) => same(c.city, user.city)) ? user.city : "")).trim()
+    : DEFAULT_CITY.city;
 
   const recent = new Date(now.getTime() - UNLIMITED_WINDOW_HOURS * 3600_000);
   const [events, mine, extraTime] = await Promise.all([
     prisma.event.findMany({
       where: {
         ...live,
-        ...(city ? { city: { equals: city, mode: "insensitive" } } : {}),
+        ...(city ? { city: { in: CITY_NAMES, equals: city, mode: "insensitive" as const } } : {}),
       },
       omit: { address: true, meetup: true },
       include: { _count: { select: { rsvps: { where: { status: "GOING" } } } } },
@@ -98,13 +103,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-4xl">{city ? `Raves and club nights in ${city}` : "Raves and club nights around the world"}</h2>
-          <form className="flex gap-2" role="search">
+          {manyCities && <form className="flex gap-2" role="search">
             <label htmlFor="city" className="sr-only">City</label>
             <Input id="city" name="city" defaultValue={city} placeholder="Search a city" className="w-44" />
             <Button variant="outline">Search</Button>
-          </form>
+          </form>}
         </div>
-        <nav aria-label="Cities" className="flex flex-wrap gap-2">
+        {manyCities && <nav aria-label="Cities" className="flex flex-wrap gap-2">
           <CityLink href="/events?city=" active={!city} label="All cities" count={total} />
           {cities.map((c) => (
             <CityLink
@@ -115,11 +120,11 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
               count={c._count._all}
             />
           ))}
-        </nav>
+        </nav>}
         {events.length === 0 ? (
           <div className="rounded-md border border-dashed p-8 text-center text-muted-foreground">
             <p>No raves or club nights {city ? `in ${city}` : ""} yet. New ones are added every week.</p>
-            {city && (
+            {city && manyCities && (
               <p className="mt-2">
                 <Link href="/events?city=" className="text-primary underline-offset-4 hover:underline">
                   See nights in every city

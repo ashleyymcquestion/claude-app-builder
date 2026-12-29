@@ -2,9 +2,10 @@ import type { Event } from "@prisma/client";
 import { Field } from "@/components/Field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { TIME_ZONES, toLocalInput } from "@/lib/time";
+import { CityField } from "@/components/CityField";
+import { DEFAULT_CITY, launchCity } from "@/lib/cities";
+import { toLocalInput } from "@/lib/time";
 
 export function EventForm({
   action,
@@ -15,9 +16,7 @@ export function EventForm({
   event?: Event;
   submitLabel: string;
 }) {
-  const zone = event?.timeZone ?? "America/Los_Angeles";
-  // Keep a night's zone selectable even if it isn't one of the common ones.
-  const zones = TIME_ZONES.some((z) => z.zone === zone) ? TIME_ZONES : [{ zone, label: zone }, ...TIME_ZONES];
+  const zone = (event && launchCity(event.city)?.timeZone) ?? DEFAULT_CITY.timeZone;
   return (
     <form action={action} className="grid gap-5 rounded-md border bg-card p-5">
       {event && <input type="hidden" name="eventId" value={event.id} />}
@@ -41,16 +40,7 @@ export function EventForm({
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="city" label="City">
-          <Input id="city" name="city" required maxLength={60} defaultValue={event?.city} placeholder="Berlin" />
-        </Field>
-        <Field id="timeZone" label="Time zone" hint="Doors and end times below are local time here.">
-          <NativeSelect id="timeZone" name="timeZone" required defaultValue={zone} className="w-full">
-            {zones.map((z) => (
-              <option key={z.zone} value={z.zone}>{z.label} ({z.zone})</option>
-            ))}
-          </NativeSelect>
-        </Field>
+        <CityField defaultValue={event?.city} hint={`Doors and end times below are ${zone} local time.`} />
       </div>
       <Field id="meetup" label="Singles meet spot" hint="Where and when singles going meet before doors, so nobody walks in alone. Only people going see it.">
         <Input id="meetup" name="meetup" maxLength={200} defaultValue={event?.meetup} placeholder="Bar Lumen, two doors down, 9:30 pm" />

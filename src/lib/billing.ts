@@ -38,9 +38,9 @@ const testProvider: PaymentProvider = {
 
 const STRIPE_API = "https://api.stripe.com/v1";
 
-async function stripe(path: string, body: Record<string, string>) {
+async function stripe(path: string, body: Record<string, string>, method: "POST" | "DELETE" = "POST") {
   const res = await fetch(`${STRIPE_API}${path}`, {
-    method: "POST",
+    method,
     headers: {
       Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
       "Content-Type": "application/x-www-form-urlencoded",
@@ -147,4 +147,10 @@ export async function completeTestPurchase(userId: string, kind: PurchaseKind, e
 export async function billingPortalUrl(customerId: string, returnUrl: string) {
   const session = await stripe("/billing_portal/sessions", { customer: customerId, return_url: returnUrl });
   return session.url as string;
+}
+
+/** Stop a Stripe subscription straight away, so a deleted account is never charged again. */
+export async function cancelSubscription(subscriptionId: string) {
+  if (!process.env.STRIPE_SECRET_KEY) return; // test payments never renew
+  await stripe(`/subscriptions/${encodeURIComponent(subscriptionId)}`, {}, "DELETE");
 }

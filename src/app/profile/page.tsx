@@ -1,4 +1,5 @@
 import { Avatar } from "@/components/Avatar";
+import { CityField } from "@/components/CityField";
 import { Field } from "@/components/Field";
 import { FormError, Notice } from "@/components/FormError";
 import { GenderChoices } from "@/components/GenderChoices";
@@ -59,9 +60,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                 <Field id="name" label="First name">
                   <Input id="name" name="name" defaultValue={user.name} required maxLength={40} />
                 </Field>
-                <Field id="city" label="City">
-                  <Input id="city" name="city" defaultValue={user.city} required maxLength={60} />
-                </Field>
+                <CityField defaultValue={user.city} />
               </div>
               <Field id="photoUrl" label="Photo link" hint="A link to a photo of you, starting with https://. Photo uploads are coming later.">
                 <Input id="photoUrl" name="photoUrl" type="url" defaultValue={user.photoUrl ?? ""} placeholder="https://" />
@@ -115,6 +114,11 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               </Button>
             </CardContent>
           </Card>
+          <p className="text-sm">
+            <Link href="/profile/delete" className="text-muted-foreground underline-offset-4 hover:text-destructive hover:underline">
+              Delete my account
+            </Link>
+          </p>
         </div>
       </div>
     </div>

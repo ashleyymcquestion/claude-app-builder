@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FormError } from "@/components/FormError";
+import { CityField } from "@/components/CityField";
 import { Field } from "@/components/Field";
 import { GenderChoices } from "@/components/GenderChoices";
 import { Button } from "@/components/ui/button";
@@ -30,9 +31,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
               <Field id="birthdate" label="Birthdate">
                 <Input id="birthdate" name="birthdate" type="date" required />
               </Field>
-              <Field id="city" label="City">
-                <Input id="city" name="city" required placeholder="Austin" autoComplete="address-level2" />
-              </Field>
+              <CityField />
             </div>
             <GenderChoices name="gender" legend="I am a" />
             <GenderChoices name="seeking" legend="Interested in" multiple />

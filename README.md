@@ -1,6 +1,6 @@
 # spark: nights out, not swipes
 
-A dating app for raves and club nights. See which verified singles are going to an underground rave or a club night in their city, anywhere in the world, meet at the meet spot before doors, check in when you arrive, and afterward privately "spark" anyone you clicked with. No swiping.
+A dating app for raves and club nights. See which verified singles are going to an underground rave or a club night in Southern California (Los Angeles, Long Beach, Orange County and San Diego for now), meet at the meet spot before doors, check in when you arrive, and afterward privately "spark" anyone you clicked with. No swiping.
 
 - [Concept](docs/CONCEPT.md): the idea, why now, and what makes it stand out
 - [MVP plan](docs/MVP_PLAN.md): tech stack, first-version features, and safety
@@ -10,10 +10,11 @@ A dating app for raves and club nights. See which verified singles are going to 
 ## What's in it
 
 - **Members:** sign up (18+), profile, selfie verification (reviewed by a host for now)
-- **Raves and club nights, worldwide:** filter by any city that has nights (starts in your own city), including nights on right now. Each night has its city's time zone and all its times show in local time, "I'm going" with no caps, and self check-in with "I'm here" from an hour before doors
+- **Raves and club nights in Southern California:** filter by city (starts in your own city), including nights on right now. Cities live in `src/lib/cities.ts`; each has a time zone, so opening a new city anywhere is one line, "I'm going" with no caps, and self check-in with "I'm here" from an hour before doors
 - **Meet spots and secret locations:** the singles meet spot is only shown to people going; for secret raves the address and meet spot drop 24 hours before doors
 - **Sparks:** after a night, people who checked in can privately spark each other. A chat opens only if it's mutual. Free: 3 sparks a night, 24 hours to send them.
 - **Paid extras:** $1.99 for 24 more hours on one night (reopens a closed window); Unlimited at $9.99 a month for unlimited sparks and 72 hours after every night. Plan page at `/plan`.
+- **Delete account:** Profile → Delete my account. Asks for the password, cancels any Stripe subscription, then deletes the member and everything tied to them (sparks, matches and their messages, blocks, reports, purchases, rate-limit records)
 - **Chat:** for mutual matches, refreshes every few seconds, with block and report
 - **Host dashboard (`/admin`):** create, publish and cancel nights (with meet spot and secret-location switch); see who's going and checked in, undo a check-in; approve selfies; review reports
 
@@ -46,7 +47,7 @@ Demo accounts (local only) all use the password `sparkdemo123`:
 - `maya@spark.test` (free plan): was at last night's club night, so sparks are open. She's going to a club night that's on right now (try "I'm here") and two secret raves: one whose location has dropped, one where it hasn't yet.
 - `leo@spark.test` (Unlimited) and others: also at last night's club night.
 
-Demo data centres on Los Angeles (Maya's nights), with nights in New York, London, Berlin, Tokyo and Mexico City too. Every night uses normal local hours relative to when you run the seed, so re-run `npm run db:seed` to refresh. All venues, promoters and DJs in it are made up.
+Demo data centres on Los Angeles (Maya's nights), with a night each in Long Beach, Orange County and San Diego. Every night uses normal local hours relative to when you run the seed, so re-run `npm run db:seed` to refresh. All venues, promoters and DJs in it are made up.
 
 ## Checks
 
