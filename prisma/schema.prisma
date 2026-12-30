@@ -68,6 +68,7 @@ model User {
   createdAt    DateTime           @default(now())
 
   sessions      Session[]
+  passwordResets PasswordReset[]
   rsvps         Rsvp[]
   sparksSent    Spark[]   @relation("SparkFrom")
   sparksGot     Spark[]   @relation("SparkTo")
@@ -88,6 +89,17 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String    @id // sha256 of the token in the emailed link
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 
   @@index([userId])
 }

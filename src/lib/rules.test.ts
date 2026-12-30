@@ -9,6 +9,8 @@ import {
   compatible,
   extendUnlimited,
   hasUnlimited,
+  isResetUsable,
+  resetLinkExpiresAt,
   isSparkWindowOpen,
   pairKey,
   sparksLeft,
@@ -129,4 +131,17 @@ describe("helpers", () => {
     assert.equal(age(new Date(2000, 5, 15), now), 26);
     assert.equal(age(new Date(2000, 5, 16), now), 25);
   });
+});
+
+describe("password reset links", () => {
+  const sent = new Date("2026-06-01T12:00:00Z");
+  const link = { expiresAt: resetLinkExpiresAt(sent), usedAt: null };
+  it("work for an hour", () => {
+    assert.equal(isResetUsable(link, new Date("2026-06-01T12:59:00Z")), true);
+    assert.equal(isResetUsable(link, new Date("2026-06-01T13:01:00Z")), false);
+  });
+  it("work only once", () => {
+    assert.equal(isResetUsable({ ...link, usedAt: sent }, sent), false);
+  });
+  it("don't work if they don't exist", () => assert.equal(isResetUsable(null), false));
 });

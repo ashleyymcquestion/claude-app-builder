@@ -17,6 +17,7 @@ A common setup that's easy to deploy later (e.g. Vercel + a managed Postgres).
 - [x] Private "sparks" after a night: 3 free per night, 24-hour window
 - [x] Chat that opens only on a mutual spark
 - [x] Block and report
+- [x] Password reset by email (one-time link, 1 hour)
 - [x] Delete account and all data (password check; cancels any subscription)
 - [x] Admin dashboard to create and run events
 - [x] Singles meet spot (people going only) and secret locations that drop 24h before doors

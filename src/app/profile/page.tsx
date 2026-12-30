@@ -44,6 +44,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
         <Notice message="Welcome to spark. Verify your selfie and add a photo and bio, then find your first rave." />
       )}
       {param(sp, "saved") && <Notice message="Profile saved." />}
+      {param(sp, "reset") && <Notice message="Password changed. You've been signed out on your other devices." />}
 
       <div className="grid gap-6 md:grid-cols-[1fr_16rem]">
         <Card>

@@ -36,7 +36,7 @@ export async function deleteAccount(userId: string): Promise<DeleteResult> {
   await prisma.$transaction([
     // Rate-limit records name the email and member id; remove those too.
     prisma.authAttempt.deleteMany({
-      where: { OR: [{ key: { startsWith: `login:${user.email}:` } }, { key: { startsWith: `checkout:${user.id}:` } }, { key: { startsWith: `delete:${user.id}:` } }] },
+      where: { OR: [{ key: { startsWith: `login:${user.email}:` } }, { key: { startsWith: `checkout:${user.id}:` } }, { key: { startsWith: `delete:${user.id}:` } }, { key: { startsWith: `reset:${user.email}:` } }] },
     }),
     prisma.user.delete({ where: { id: user.id } }),
   ]);

@@ -1,8 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { appUrl } from "@/lib/app-url";
 import { rateLimit, requireUser } from "@/lib/auth";
 import { billingPortalUrl, completeTestPurchase, extraTimeProblem, paymentProvider } from "@/lib/billing";
 import { fail } from "@/lib/forms";
@@ -21,11 +21,7 @@ function read(formData: FormData) {
 
 const backFor = (eventId?: string) => (eventId ? `/events/${eventId}/spark` : "/plan");
 
-async function baseUrl() {
-  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
-  const h = await headers();
-  return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
-}
+const baseUrl = appUrl;
 
 /** Start paying for extra time or unlimited. Amounts are set on the server. */
 export async function startCheckoutAction(formData: FormData) {

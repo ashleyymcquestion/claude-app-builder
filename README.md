@@ -14,6 +14,7 @@ A dating app for raves and club nights. See which verified singles are going to 
 - **Meet spots and secret locations:** the singles meet spot is only shown to people going; for secret raves the address and meet spot drop 24 hours before doors
 - **Sparks:** after a night, people who checked in can privately spark each other. A chat opens only if it's mutual. Free: 3 sparks a night, 24 hours to send them.
 - **Paid extras:** $1.99 for 24 more hours on one night (reopens a closed window); Unlimited at $9.99 a month for unlimited sparks and 72 hours after every night. Plan page at `/plan`.
+- **Password reset:** "Forgot your password?" on the login page emails a one-time link that works for an hour. Only a hash of the link is stored; using it signs the member out everywhere else. In development emails go to `/dev/outbox`; in production set `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL` (see `.env.example`), or reset says it's unavailable
 - **Delete account:** Profile → Delete my account. Asks for the password, cancels any Stripe subscription, then deletes the member and everything tied to them (sparks, matches and their messages, blocks, reports, purchases, rate-limit records)
 - **Chat:** for mutual matches, refreshes every few seconds, with block and report
 - **Host dashboard (`/admin`):** create, publish and cancel nights (with meet spot and secret-location switch); see who's going and checked in, undo a check-in; approve selfies; review reports

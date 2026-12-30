@@ -23,6 +23,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
               <Input id="password" name="password" type="password" required autoComplete="current-password" />
             </Field>
             <Button className="w-full">Log in</Button>
+            <Link href="/forgot-password" className="text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              Forgot your password?
+            </Link>
           </form>
         </CardContent>
       </Card>

@@ -31,6 +31,17 @@ export const PRICES = {
 
 export type ProductKind = keyof typeof PRICES;
 
+/** A password reset link works once, for this long after it's sent. */
+export const RESET_LINK_MINUTES = 60;
+
+export function resetLinkExpiresAt(now = new Date()) {
+  return new Date(now.getTime() + RESET_LINK_MINUTES * 60_000);
+}
+
+export function isResetUsable(r: { expiresAt: Date; usedAt: Date | null } | null, now = new Date()) {
+  return !!r && !r.usedAt && r.expiresAt > now;
+}
+
 /** When the address and meet spot are revealed to people going. */
 export function locationDropsAt(startsAt: Date) {
   return new Date(startsAt.getTime() - LOCATION_DROP_HOURS * HOUR);

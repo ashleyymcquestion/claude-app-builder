@@ -37,6 +37,8 @@ constants above it); payments in `src/lib/billing.ts`.
   who can't see them (use `omit`), so they can't leak into the page payload.
 - Deleting an account (`src/lib/account.ts`) removes everything tied to the
   member; new tables holding member data must cascade on user delete.
+- Reset links and sessions are stored only as sha256 hashes. Links in emails
+  use `appUrl()` (`src/lib/app-url.ts`), never the request's Host header.
 - Password hashes are omitted by default in `src/lib/db.ts`; only login loads one.
 - Never commit secrets. `.env` is git-ignored; use `.env.example` for names only.
 - This repo is public.
